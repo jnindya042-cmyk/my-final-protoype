@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SiMakses — Prototype Fresh Rebuild</title>
+<link rel="preconnect" href="https://js.arcgis.com">
+<link rel="stylesheet" href="https://js.arcgis.com/4.29/esri/themes/light/main.css">
+<style>
+:root{
+  --brume:#c2f2e4;
+  --menthe:#35c8b4;
+  --limonade:#edf7be;
+  --verveine:#a4cf4a;
+  --mint:#f2fff6;
+  --tea:#caffde;
+  --aqua:#25c5e9;
+  --cyan:#238689;
+  --ink:#021225;
+  --dark:#072238;
+  --blue:#2178ff;
+  --blue2:#25c5e9;
+  --green:#20b866;
+  --green2:#a4cf4a;
+  --yellow:#f6c343;
+  --orange:#f59e0b;
+  --red:#ef5b5b;
+  --purple:#8b5cf6;
+  --soft:#f6fbf7;
+  --text:#0c1729;
+  --muted:#657389;
+  --line:rgba(2,18,37,.10);
+  --glass:rgba(255,255,255,.68);
+  --glass2:rgba(255,255,255,.48);
+  --radius:32px;
+  --shadow:0 26px 85px rgba(2,18,37,.14);
+  --shadow2:0 14px 42px rgba(2,18,37,.10);
+  --font:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;font-family:var(--font);color:var(--text);background:#eef6f1;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-4;background:
+  radial-gradient(circle at 12% 18%,rgba(194,242,228,.9),transparent 26%),
+  radial-gradient(circle at 84% 10%,rgba(164,207,74,.52),transparent 27%),
+  radial-gradient(circle at 92% 72%,rgba(37,197,233,.20),transparent 34%),
+  linear-gradient(135deg,#fbfff9 0%,#ecfbf8 40%,#eff7d6 100%)}
+body::after{content:"";position:fixed;inset:-8%;z-index:-3;background:
+  linear-gradient(120deg,transparent 0 18%,rgba(35,134,137,.12) 20%,transparent 34%),
+  radial-gradient(ellipse at 35% 84%,rgba(53,200,180,.34),transparent 42%),
+  radial-gradient(ellipse at 65% 92%,rgba(164,207,74,.32),transparent 40%);filter:blur(18px);opacity:.95;pointer-events:none}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+svg{display:block}
+#app{min-height:100vh}
+.page{min-height:100vh;position:relative;padding:22px 22px 106px;overflow:hidden}
+.page::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(2,18,37,.12) .7px,transparent .7px);background-size:4px 4px;opacity:.06;pointer-events:none}.page-inner{width:min(1220px,100%);margin:0 auto;position:relative;z-index:1}.glass{background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.48));border:1px solid rgba(255,255,255,.82);box-shadow:var(--shadow);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px)}
+.brand{display:inline-flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}.brand-mark{width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,var(--menthe),var(--aqua));display:grid;place-items:center;color:white;box-shadow:0 18px 40px rgba(37,197,233,.22), inset 0 0 0 1px rgba(255,255,255,.45);position:relative;overflow:hidden}.brand-mark::after{content:"";position:absolute;width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,.24);right:-10px;top:-6px}.brand-mark svg{width:35px;height:35px;position:relative;z-index:1}.brand-text{display:flex;flex-direction:column;line-height:1}.brand-name{font-size:29px;font-weight:1000;letter-spacing:-.07em}.brand-name span{background:linear-gradient(90deg,var(--ink),var(--aqua),var(--verveine));-webkit-background-clip:text;background-clip:text;color:transparent}.brand-sub{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#526173;font-weight:900;margin-top:5px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:26px}.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pill{border:1px solid rgba(2,18,37,.08);background:rgba(255,255,255,.68);box-shadow:0 10px 26px rgba(2,18,37,.08);height:44px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;gap:9px;font-weight:900;color:var(--ink)}.pill.dark{background:var(--ink);color:white;border:0}.pill.blue{background:linear-gradient(135deg,var(--blue),var(--aqua));color:white;border:0}.pill.green{background:linear-gradient(135deg,var(--green),var(--green2));color:white;border:0}.btn{border:0;border-radius:19px;min-height:50px;padding:13px 18px;font-weight:950;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:.22s ease;box-shadow:none}.btn:hover{transform:translateY(-2px)}.btn.dark{background:var(--ink);color:white;box-shadow:0 17px 42px rgba(2,18,37,.20)}.btn.blue{background:linear-gradient(135deg,var(--blue),var(--aqua));color:white;box-shadow:0 18px 40px rgba(33,120,255,.22)}.btn.green{background:linear-gradient(135deg,var(--green),var(--green2));color:white;box-shadow:0 18px 40px rgba(32,184,102,.20)}.btn.light{background:rgba(255,255,255,.68);border:1px solid rgba(2,18,37,.08);color:var(--ink)}.btn.ghost{background:transparent;border:1px solid rgba(2,18,37,.10)}.btn.red{background:linear-gradient(135deg,#ef4444,#fb7185);color:white}.btn.block{width:100%}.icon{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}.icon.big{width:32px;height:32px}.icon-fill{fill:currentColor;stroke:none}
+/* Landing */
+.hero-shell{min-height:calc(100vh - 150px);border-radius:46px;padding:34px;position:relative;overflow:hidden;background:
+  linear-gradient(135deg,rgba(255,255,255,.76),rgba(255,255,255,.42)),
+  radial-gradient(circle at 76% 20%,rgba(164,207,74,.32),transparent 30%),
+  radial-gradient(circle at 12% 92%,rgba(37,197,233,.22),transparent 42%)}.hero-shell::before{content:"";position:absolute;right:-12%;top:-18%;width:52%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--limonade),transparent 68%);filter:blur(18px);opacity:.9}.hero-shell::after{content:"";position:absolute;left:-13%;bottom:-18%;width:58%;aspect-ratio:1.25;border-radius:50%;background:radial-gradient(circle,rgba(53,200,180,.55),transparent 68%);filter:blur(18px);opacity:.8}.hero-main{position:relative;z-index:1;display:grid;grid-template-columns:1fr .92fr;gap:26px;align-items:center}.hero-copy{padding:34px 16px 10px}.hero-logo{display:flex;align-items:center;gap:18px;margin-bottom:20px}.hero-logo .brand-mark{width:86px;height:86px;border-radius:30px}.hero-logo .brand-mark svg{width:56px;height:56px}.hero-logo .brand-name{font-size:clamp(50px,8vw,100px);line-height:.86;letter-spacing:-.1em}.hero-logo .brand-sub{font-size:13px}.eyebrow{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.72);border:1px solid rgba(2,18,37,.08);border-radius:999px;padding:9px 14px;color:#324054;font-weight:950;font-size:13px}.dot{width:9px;height:9px;border-radius:50%;background:var(--green2);box-shadow:0 0 0 8px rgba(164,207,74,.17)}.hero-title{font-size:clamp(40px,5.6vw,78px);line-height:.92;letter-spacing:-.085em;margin:18px 0 16px;max-width:760px}.hero-title .outline{display:inline-block;border:2px solid currentColor;border-radius:999px;padding:0 .13em .08em;background:rgba(255,255,255,.42)}.lead{font-size:clamp(16px,1.55vw,20px);line-height:1.65;color:#506074;max-width:680px;margin:0}.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.hero-art{min-height:500px;border-radius:42px;padding:24px;position:relative;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.25));border:1px solid rgba(255,255,255,.72);box-shadow:var(--shadow);overflow:hidden}.access-ribbon{position:absolute;inset:42px 28px auto 28px;height:72px;border-radius:32px;background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.80);display:flex;align-items:center;justify-content:space-between;padding:0 20px;backdrop-filter:blur(20px);box-shadow:0 16px 42px rgba(2,18,37,.10)}.map-preview{position:absolute;inset:138px 24px 110px 24px;border-radius:34px;overflow:hidden;background:
+  linear-gradient(90deg,rgba(255,255,255,.15) 1px,transparent 1px),
+  linear-gradient(0deg,rgba(255,255,255,.15) 1px,transparent 1px),
+  radial-gradient(circle at 52% 48%,rgba(33,120,255,.26),transparent 18%),
+  linear-gradient(135deg,#eef8f1,#d8f4ee 54%,#e5f3ff);background-size:42px 42px,42px 42px,auto,auto;border:1px solid rgba(255,255,255,.75)}.route-line{position:absolute;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--aqua));box-shadow:0 8px 22px rgba(37,197,233,.25);transform-origin:left center}.route-line.a{width:58%;left:16%;top:38%;transform:rotate(14deg)}.route-line.b{width:45%;left:35%;top:62%;transform:rotate(-18deg)}.map-pin{position:absolute;width:48px;height:48px;border-radius:50%;background:white;display:grid;place-items:center;color:var(--green);box-shadow:0 12px 28px rgba(2,18,37,.16);border:6px solid rgba(255,255,255,.65)}.map-pin.p1{left:18%;top:30%}.map-pin.p2{right:17%;top:25%;color:var(--aqua)}.map-pin.p3{right:29%;bottom:20%;color:var(--yellow)}.legend-card{position:absolute;right:16px;bottom:20px;width:220px;border-radius:28px;padding:16px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.86);box-shadow:0 18px 45px rgba(2,18,37,.12);backdrop-filter:blur(18px)}.legend-row{display:flex;align-items:center;gap:10px;font-weight:850;font-size:13px;margin:10px 0}.legend-dot{width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 0 6px rgba(32,184,102,.14)}.scan-float{position:absolute;left:46px;right:88px;bottom:22px;border-radius:28px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.86);box-shadow:0 18px 45px rgba(2,18,37,.12);backdrop-filter:blur(18px);padding:16px;display:flex;align-items:center;gap:14px}.qr-mini{width:58px;height:58px;border-radius:20px;background:linear-gradient(135deg,#eaf7ff,#dcfce7);display:grid;place-items:center;color:var(--blue)}.feature-row{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}.feature-card{min-height:174px;border-radius:32px;background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.85);box-shadow:var(--shadow2);padding:22px;transition:.24s ease;position:relative;overflow:hidden}.feature-card::after{content:"";position:absolute;right:-52px;bottom:-66px;width:170px;height:170px;border-radius:50%;background:var(--accent);opacity:.42;filter:blur(10px)}.feature-card:hover,.feature-card.active{transform:translateY(-6px) scale(1.035);box-shadow:0 28px 82px rgba(2,18,37,.16);border-color:rgba(2,18,37,.13)}.feature-card.dim{opacity:.58;transform:scale(.98)}.feature-ico{width:72px;height:72px;border-radius:27px;background:rgba(255,255,255,.70);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(2,18,37,.08),0 15px 32px rgba(2,18,37,.10);color:var(--ink);margin-bottom:14px}.feature-ico svg{width:39px;height:39px}.feature-card h3{margin:0 0 7px;font-size:22px;letter-spacing:-.05em}.feature-card p{margin:0;color:#5e6e83;line-height:1.45;font-size:14px}
+/* Auth */
+.auth-wrap{min-height:calc(100vh - 160px);display:grid;place-items:center}.auth-card{width:min(980px,100%);border-radius:42px;padding:28px;display:grid;grid-template-columns:.88fr 1.12fr;gap:24px;align-items:stretch}.auth-visual{border-radius:34px;padding:28px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--roleSoft),rgba(255,255,255,.36));border:1px solid rgba(255,255,255,.75)}.auth-visual::before{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:var(--role2);opacity:.35;filter:blur(6px)}.auth-visual::after{content:"";position:absolute;left:-78px;bottom:-100px;width:240px;height:240px;border-radius:50%;background:var(--role);opacity:.18;filter:blur(9px)}.role-illustration{position:relative;z-index:1;margin:28px auto 16px;width:250px;max-width:100%;aspect-ratio:1;border-radius:44px;background:rgba(255,255,255,.60);display:grid;place-items:center;box-shadow:var(--shadow2);border:1px solid rgba(255,255,255,.80);color:var(--role)}.role-illustration svg{width:170px;height:170px}.auth-visual h2{position:relative;z-index:1;font-size:32px;line-height:1;letter-spacing:-.06em;margin:12px 0 8px;text-align:center}.auth-visual p{position:relative;z-index:1;color:#516176;text-align:center;line-height:1.55;margin:0}.form-card{border-radius:34px;background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.78);padding:26px;box-shadow:var(--shadow2)}.form-title h2{margin:0;font-size:34px;letter-spacing:-.07em}.form-title p{margin:6px 0 18px;color:#617084}.form{display:grid;gap:13px}.field{display:grid;gap:7px}.field label{font-size:12px;font-weight:950;color:#314054;text-transform:uppercase;letter-spacing:.06em}.field input,.field select,.field textarea{border:1px solid rgba(2,18,37,.11);background:rgba(255,255,255,.78);border-radius:17px;padding:14px 15px;color:var(--ink);outline:none;min-height:50px;width:100%;box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}.field textarea{min-height:122px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--role);box-shadow:0 0 0 4px color-mix(in srgb,var(--role) 18%,transparent)}.pass-wrap{display:flex;align-items:center;position:relative}.pass-wrap input{padding-right:52px}.eye{position:absolute;right:8px;width:39px;height:39px;border:0;border-radius:13px;background:rgba(2,18,37,.06);display:grid;place-items:center;color:#374151}.error{font-size:12px;color:#e11d48;font-weight:800;min-height:14px}.checkline{display:flex;align-items:center;gap:9px;color:#48576a;font-size:14px}.checkline input{width:18px;height:18px;accent-color:var(--role)}.role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;width:min(920px,100%);margin:0 auto}.role-card{border-radius:36px;min-height:348px;padding:28px;text-align:center;position:relative;overflow:hidden;transition:.24s ease;background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.82);box-shadow:var(--shadow2)}.role-card::after{content:"";position:absolute;inset:auto -50px -80px auto;width:220px;height:220px;border-radius:50%;background:var(--role2);opacity:.33;filter:blur(8px)}.role-card:hover{transform:translateY(-7px);box-shadow:var(--shadow)}.role-art{width:142px;height:142px;border-radius:42px;margin:0 auto 20px;background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.38));display:grid;place-items:center;color:var(--role);box-shadow:0 18px 48px rgba(2,18,37,.12);position:relative;z-index:1}.role-art svg{width:96px;height:96px}.role-card h2{position:relative;z-index:1;margin:0 0 8px;font-size:30px;letter-spacing:-.06em}.role-card p{position:relative;z-index:1;margin:0 auto 20px;color:#5b6a7f;line-height:1.5;max-width:310px}.role-card .btn{position:relative;z-index:1}
+/* App shell */
+.app-page{min-height:100vh;padding:24px 24px 104px}.app-layout{width:min(1240px,100%);margin:0 auto}.app-header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px}.header-left{display:flex;align-items:center;gap:16px}.back-btn,.icon-btn{width:48px;height:48px;border-radius:18px;border:1px solid rgba(2,18,37,.08);background:rgba(255,255,255,.70);display:grid;place-items:center;color:var(--ink);box-shadow:0 10px 24px rgba(2,18,37,.07)}.page-title h1{font-size:38px;line-height:.95;letter-spacing:-.07em;margin:0}.page-title p{margin:6px 0 0;color:#617084}.profile-chip{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.78);border-radius:999px;padding:7px 12px 7px 7px;box-shadow:0 10px 28px rgba(2,18,37,.07)}.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--tea),var(--aqua));display:grid;place-items:center;overflow:hidden;color:var(--ink);font-weight:1000;flex:0 0 auto}.avatar img{width:100%;height:100%;object-fit:cover}.badge-count{position:absolute;right:-3px;top:-4px;background:#ef4444;color:white;border:2px solid white;border-radius:999px;min-width:20px;height:20px;font-size:11px;font-weight:950;display:grid;place-items:center}.content-card{border-radius:34px;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.78);box-shadow:var(--shadow2);padding:22px;backdrop-filter:blur(22px)}.grid{display:grid;gap:16px}.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.dashboard-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stat-card{border-radius:30px;padding:18px;min-height:178px;background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.46));border:1px solid rgba(255,255,255,.82);box-shadow:0 12px 38px rgba(2,18,37,.08);position:relative;overflow:hidden;transition:.22s ease;text-align:center}.stat-card::after{content:"";position:absolute;right:-54px;bottom:-70px;width:158px;height:158px;border-radius:50%;background:var(--accent);opacity:.30;filter:blur(6px)}.stat-card:hover{transform:translateY(-4px) scale(1.015);box-shadow:0 18px 54px rgba(2,18,37,.12)}.stat-icon{width:72px;height:72px;border-radius:27px;display:grid;place-items:center;background:linear-gradient(135deg,var(--role),var(--role2));color:white;margin:0 auto 12px;box-shadow:0 15px 34px rgba(2,18,37,.12);position:relative;z-index:1}.stat-icon svg{width:36px;height:36px}.stat-card .num{font-size:42px;font-weight:1000;line-height:.9;letter-spacing:-.07em;position:relative;z-index:1}.stat-card .label{font-weight:950;margin-top:6px;position:relative;z-index:1}.stat-card p{margin:6px 0 0;color:#5e6d80;font-size:13px;line-height:1.35;position:relative;z-index:1}.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.section-title h3{margin:0;font-size:22px;letter-spacing:-.04em}.section-title p{margin:4px 0 0;color:#6b7789;font-size:13px}.list{display:flex;flex-direction:column;gap:10px}.item{border-radius:24px;background:rgba(255,255,255,.68);border:1px solid rgba(2,18,37,.07);padding:14px;display:flex;gap:12px;align-items:center;transition:.22s ease}.item.clickable{cursor:pointer}.item.clickable:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(2,18,37,.09)}.item .grow{flex:1;min-width:0}.item h4{font-size:15px;margin:0 0 4px;line-height:1.25}.item p{margin:0;color:#657389;font-size:13px;line-height:1.35}.chip{display:inline-flex;align-items:center;gap:7px;height:28px;border-radius:999px;padding:0 10px;font-size:12px;font-weight:950;background:rgba(255,255,255,.70);border:1px solid rgba(2,18,37,.08);white-space:nowrap}.chip.Masuk{background:#fff0d2;color:#9a5c00}.chip.Ditinjau{background:#eaf3ff;color:#1d5fbf}.chip.Dalam{background:#fff1e8;color:#b44f05}.chip.Selesai{background:#e9fbe8;color:#128044}.chip.Baik{background:#e9fbe8;color:#128044}.chip.Rusak{background:#ffecec;color:#c72d2d}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab{border:0;background:rgba(255,255,255,.58);border:1px solid rgba(2,18,37,.08);border-radius:999px;padding:10px 14px;font-weight:950;color:#425066}.tab.active{background:linear-gradient(135deg,var(--role),var(--role2));color:white;border:0;box-shadow:0 12px 30px rgba(2,18,37,.12)}.searchbar{display:flex;gap:10px;align-items:center;border:1px solid rgba(2,18,37,.08);background:rgba(255,255,255,.65);border-radius:20px;padding:10px 12px;color:#607085}.searchbar input{border:0;background:transparent;outline:0;width:100%;color:var(--ink)}.empty{padding:30px;text-align:center;color:#738095;background:rgba(255,255,255,.42);border-radius:24px;border:1px dashed rgba(2,18,37,.12)}
+/* donut */
+.donut-wrap{display:grid;grid-template-columns:240px 1fr;gap:18px;align-items:center}.donut{width:240px;height:240px;overflow:visible}.slice{transition:.18s ease;transform-origin:120px 120px;cursor:pointer;filter:drop-shadow(0 5px 8px rgba(2,18,37,.08))}.slice:hover,.slice.active{transform:scale(1.07);filter:drop-shadow(0 13px 18px rgba(2,18,37,.18))}.donut-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}.donut-box{position:relative;width:240px;height:240px}.donut-center strong{display:block;font-size:38px;letter-spacing:-.06em}.donut-center span{font-weight:900;color:#667085;font-size:12px}.legend-list{display:grid;gap:10px}.legend-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:18px;padding:11px 12px;background:rgba(255,255,255,.62);border:1px solid rgba(2,18,37,.07);font-weight:900}.legend-left{display:flex;align-items:center;gap:9px}.color-dot{width:14px;height:14px;border-radius:50%;background:var(--c)}
+/* bottom nav */
+.bottom-nav{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;width:min(720px,calc(100% - 28px));height:76px;border-radius:30px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.86);box-shadow:0 18px 56px rgba(2,18,37,.18);backdrop-filter:blur(22px);display:grid;grid-template-columns:repeat(5,1fr);padding:8px}.bottom-nav button{border:0;background:transparent;border-radius:22px;color:#69778a;font-weight:950;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;transition:.2s ease}.bottom-nav button.active{background:linear-gradient(135deg,var(--role),var(--role2));color:white;box-shadow:0 10px 30px color-mix(in srgb,var(--role) 25%,transparent)}.bottom-nav svg{width:21px;height:21px}.bottom-nav button:hover{transform:translateY(-2px)}
+/* Map */
+.map-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;min-height:640px}.map-card{position:relative;min-height:640px;border-radius:34px;overflow:hidden;background:#e7f4ed;border:1px solid rgba(255,255,255,.82);box-shadow:var(--shadow2)}#arcgisMap{position:absolute;inset:0;z-index:2}.map-fallback{position:absolute;inset:0;z-index:1;background:
+  linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px),
+  linear-gradient(0deg,rgba(255,255,255,.20) 1px,transparent 1px),
+  radial-gradient(circle at 55% 50%,rgba(33,120,255,.18),transparent 18%),
+  linear-gradient(135deg,#f7fff2,#d9f3eb 52%,#e7f3ff);background-size:54px 54px,54px 54px,auto,auto}.facility-line{position:absolute;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--aqua));box-shadow:0 8px 22px rgba(37,197,233,.28);cursor:pointer;transition:.22s ease;transform-origin:left center;z-index:3}.facility-line:hover,.facility-line.active{height:12px;filter:drop-shadow(0 12px 16px rgba(2,18,37,.20));transform:var(--rot) scale(1.08)}.facility-marker{position:absolute;width:46px;height:46px;border-radius:50%;background:white;border:6px solid rgba(255,255,255,.75);box-shadow:0 13px 30px rgba(2,18,37,.18);display:grid;place-items:center;color:var(--yellow);cursor:pointer;transition:.22s ease;z-index:4}.facility-marker:hover,.facility-marker.active{transform:scale(1.15);box-shadow:0 18px 44px rgba(2,18,37,.23)}.map-tools{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:10px;flex-wrap:wrap;z-index:6}.map-panel{display:grid;gap:16px}.facility-detail{min-height:260px}.photo-ph{width:92px;height:76px;border-radius:18px;background:linear-gradient(135deg,var(--tea),var(--aqua));display:grid;place-items:center;color:white;overflow:hidden}.photo-ph img{width:100%;height:100%;object-fit:cover}.table-like{border-radius:22px;overflow:hidden;border:1px solid rgba(2,18,37,.07);background:rgba(255,255,255,.55)}.row{display:grid;grid-template-columns:145px 1fr;gap:12px;padding:13px 14px;border-bottom:1px solid rgba(2,18,37,.06);align-items:start}.row:last-child{border-bottom:0}.row span:first-child{color:#667085;font-weight:900}.row span:last-child{font-weight:850}
+/* QR */
+.qr-stage{display:grid;grid-template-columns:1fr 390px;gap:16px}.camera-card{min-height:640px;border-radius:34px;overflow:hidden;position:relative;background:#07111f;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.16)}.camera-card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.camera-placeholder{position:absolute;inset:0;background:
+  radial-gradient(circle at 50% 50%,rgba(37,197,233,.18),transparent 22%),
+  linear-gradient(135deg,#06121f,#14313b 50%,#0e1b2b);display:grid;place-items:center;color:white}.scan-frame{position:absolute;width:min(310px,68vw);aspect-ratio:1;border:3px solid rgba(255,255,255,.86);border-radius:38px;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 999px rgba(0,0,0,.25)}.scan-frame::before,.scan-frame::after{content:"";position:absolute;left:18px;right:18px;height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,var(--aqua),transparent);animation:scanline 1.8s infinite ease-in-out}.scan-frame::before{top:24px}.scan-frame::after{bottom:24px;animation-delay:.9s}@keyframes scanline{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:1;transform:translateY(210px)}}.scan-caption{position:absolute;left:22px;right:22px;bottom:24px;border-radius:26px;padding:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(18px);color:white;text-align:center}.scan-actions{display:grid;gap:10px}.permission-hero{width:102px;height:102px;border-radius:36px;margin:0 auto 14px;background:linear-gradient(135deg,var(--aqua),var(--green2));display:grid;place-items:center;color:white;box-shadow:0 22px 44px rgba(37,197,233,.28)}
+/* reports */
+.report-layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:16px}.status-banner{border-radius:24px;padding:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--status) 20%,white),rgba(255,255,255,.62));border:1px solid color-mix(in srgb,var(--status) 28%,transparent)}.photo-preview{width:160px;height:120px;border-radius:20px;object-fit:cover;border:1px solid rgba(2,18,37,.08);margin-top:10px}.thumb{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,var(--tea),var(--aqua));display:grid;place-items:center;color:white;overflow:hidden;flex:0 0 auto}.thumb img{width:100%;height:100%;object-fit:cover}.notif-panel{position:fixed;right:22px;top:86px;width:min(420px,calc(100% - 44px));z-index:52;border-radius:30px;padding:18px;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.86);box-shadow:var(--shadow);backdrop-filter:blur(22px);display:none}.notif-panel.show{display:block}.notif-item{border-radius:20px;padding:13px;background:rgba(255,255,255,.62);border:1px solid rgba(2,18,37,.07);display:grid;gap:5px}.notif-item.unread{box-shadow:inset 4px 0 0 var(--role)}.notif-item h4{margin:0;font-size:14px}.notif-item p{margin:0;color:#657389;font-size:13px;line-height:1.35}.notif-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.small-btn{border:0;border-radius:999px;background:rgba(2,18,37,.06);padding:7px 10px;font-weight:900;font-size:12px;color:#334155}.modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(2,18,37,.34);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:20px}.modal-backdrop.show{display:flex}.modal-card{width:min(540px,100%);border-radius:32px;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.86);box-shadow:var(--shadow);padding:22px;animation:pop .2s ease}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:10px}.modal-head h3{margin:0;font-size:24px;letter-spacing:-.05em}@keyframes pop{from{transform:translateY(12px) scale(.96);opacity:.4}to{transform:none;opacity:1}}.bottom-sheet{position:fixed;left:50%;bottom:-110%;transform:translateX(-50%);width:min(820px,calc(100% - 24px));max-height:78vh;overflow:auto;z-index:58;border-radius:34px 34px 0 0;background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.88);box-shadow:0 -22px 70px rgba(2,18,37,.22);backdrop-filter:blur(22px);padding:22px;transition:.28s ease}.bottom-sheet.show{bottom:0}.sheet-grab{width:58px;height:6px;border-radius:999px;background:rgba(2,18,37,.18);margin:0 auto 14px}.toast{position:fixed;left:50%;bottom:108px;transform:translate(-50%,20px);opacity:0;z-index:80;background:#06121f;color:white;border-radius:18px;padding:12px 16px;font-weight:900;box-shadow:0 18px 48px rgba(2,18,37,.24);transition:.22s ease;max-width:calc(100% - 28px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}#filePicker{display:none}.about-mark{width:92px;height:92px;margin:0 auto 16px;border-radius:32px;background:linear-gradient(135deg,var(--menthe),var(--aqua),var(--green2));display:grid;place-items:center;color:white;box-shadow:0 22px 48px rgba(53,200,180,.24)}
+@media (max-width:980px){.hero-main,.auth-card,.dashboard-grid,.map-layout,.qr-stage,.report-layout{grid-template-columns:1fr}.hero-art{min-height:420px}.feature-row,.grid.cols-4,.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.donut-wrap{grid-template-columns:1fr}.donut-box{margin:0 auto}.map-card{min-height:520px}.page-title h1{font-size:31px}.app-header{align-items:flex-start}.profile-chip .chip-name{display:none}}
+@media (max-width:640px){.page,.app-page{padding:14px 14px 104px}.topbar{align-items:flex-start}.top-actions .pill:not(.blue):not(.green){display:none}.hero-shell{border-radius:34px;padding:18px}.hero-logo{display:block}.hero-logo .brand-mark{width:72px;height:72px;margin-bottom:12px}.hero-logo .brand-name{font-size:56px}.hero-title{font-size:42px}.hero-art{min-height:360px;padding:15px}.access-ribbon{inset:16px 14px auto 14px}.map-preview{inset:104px 14px 94px 14px}.legend-card{display:none}.scan-float{left:14px;right:14px;bottom:14px}.feature-row,.role-grid,.grid.cols-2,.grid.cols-3,.grid.cols-4,.stat-grid{grid-template-columns:1fr}.auth-card{padding:14px;border-radius:32px}.auth-visual{display:none}.form-card{padding:20px}.brand-mark{width:46px;height:46px}.brand-name{font-size:23px}.brand-sub{display:none}.bottom-nav{height:72px;bottom:10px;width:calc(100% - 18px);border-radius:26px}.bottom-nav button span{font-size:10px}.app-header{gap:10px}.header-actions{gap:7px}.page-title h1{font-size:28px}.content-card{padding:16px;border-radius:28px}.row{grid-template-columns:1fr}.qr-stage{gap:12px}.camera-card{min-height:520px}.notif-panel{top:74px;right:10px;width:calc(100% - 20px)}.map-layout{gap:12px}.map-card{min-height:500px}.modal-card{border-radius:28px}.role-card{min-height:290px}.role-art{width:120px;height:120px}.role-art svg{width:80px;height:80px}}
+
+
+/* ==== Fresh visual revamp v3: no plain white, more vivid SiMakses identity ==== */
+:root{
+  --bg1:#0b7aa0;
+  --bg2:#35c8b4;
+  --bg3:#a4cf4a;
+  --cream:#edf7be;
+  --glassMint:rgba(202,255,222,.58);
+  --glassAqua:rgba(194,242,228,.62);
+  --glassBlue:rgba(37,197,233,.20);
+  --panelTint:linear-gradient(135deg,rgba(202,255,222,.62),rgba(194,242,228,.48) 52%,rgba(237,247,190,.42));
+  --panelTint2:linear-gradient(135deg,rgba(53,200,180,.26),rgba(194,242,228,.58),rgba(164,207,74,.22));
+  --panelDark:linear-gradient(135deg,rgba(2,18,37,.86),rgba(35,134,137,.72));
+}
+html,body{background:#c2f2e4;color:#06142a;}
+body::before{background:
+  radial-gradient(circle at 12% 12%,rgba(37,197,233,.62),transparent 23%),
+  radial-gradient(circle at 85% 12%,rgba(164,207,74,.78),transparent 25%),
+  radial-gradient(circle at 18% 82%,rgba(53,200,180,.70),transparent 30%),
+  linear-gradient(132deg,#0b6b91 0%,#35c8b4 35%,#c2f2e4 58%,#a4cf4a 100%) !important;}
+body::after{background:
+  radial-gradient(ellipse at 35% 20%,rgba(255,255,255,.26),transparent 28%),
+  radial-gradient(ellipse at 68% 36%,rgba(237,247,190,.72),transparent 30%),
+  radial-gradient(ellipse at 45% 100%,rgba(4,92,101,.28),transparent 44%),
+  linear-gradient(45deg,rgba(2,18,37,.15),transparent 60%) !important;
+  opacity:1;filter:blur(14px);}
+.page,.app-page{background:
+  radial-gradient(circle at 15% 12%,rgba(237,247,190,.25),transparent 22%),
+  radial-gradient(circle at 90% 18%,rgba(37,197,233,.22),transparent 25%),
+  radial-gradient(circle at 64% 95%,rgba(164,207,74,.22),transparent 28%);}
+.page::before{opacity:.10;background-image:radial-gradient(rgba(255,255,255,.36) .7px,transparent .7px),radial-gradient(rgba(2,18,37,.18) .4px,transparent .4px);background-size:5px 5px,9px 9px;}
+.glass,.hero-shell,.auth-card,.content-card,.form-card,.role-card,.feature-card,.stat-card,.item,.profile-chip,.back-btn,.icon-btn,.pill,.bottom-nav,.modal-card,.sheet,.notif-panel,.table-like,.map-panel .content-card,.map-card{background:var(--panelTint) !important;border-color:rgba(237,247,190,.42) !important;box-shadow:0 26px 90px rgba(2,18,37,.18), inset 0 1px 0 rgba(237,247,190,.36) !important;backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);}
+.content-card:nth-child(even),.form-card,.notif-panel,.sheet{background:linear-gradient(135deg,rgba(37,197,233,.20),rgba(194,242,228,.58),rgba(237,247,190,.34)) !important;}
+.field input,.field select,.field textarea,.searchbar,.tabs,.tab,.legend-item,.notif-item{background:linear-gradient(135deg,rgba(194,242,228,.58),rgba(237,247,190,.36)) !important;border-color:rgba(6,20,42,.13) !important;}
+.btn.light,.pill{background:linear-gradient(135deg,rgba(194,242,228,.72),rgba(237,247,190,.52)) !important;}
+.btn.ghost{background:linear-gradient(135deg,rgba(53,200,180,.18),rgba(194,242,228,.28)) !important;}
+.empty{background:linear-gradient(135deg,rgba(237,247,190,.48),rgba(194,242,228,.42)) !important;border:1px dashed rgba(6,20,42,.20) !important;}
+.brand{align-items:flex-start;}
+.brand-mark{background:linear-gradient(145deg,#35c8b4 0%,#25c5e9 55%,#a4cf4a 100%) !important;box-shadow:0 20px 54px rgba(6,122,160,.28), inset 0 0 0 1px rgba(237,247,190,.45) !important;}
+.brand-name{font-family:var(--font);font-weight:1000;letter-spacing:-.085em;color:#06142a;}
+.brand-name span{background:linear-gradient(92deg,#06142a 0%,#0b7aa0 38%,#35c8b4 62%,#a4cf4a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.brand-sub{display:block;margin-top:6px;max-width:310px;line-height:1.15;color:#314054;letter-spacing:.12em;}
+.hero-shell{padding:38px;border-radius:52px;background:
+  radial-gradient(circle at 75% 16%,rgba(237,247,190,.55),transparent 28%),
+  radial-gradient(circle at 12% 90%,rgba(37,197,233,.38),transparent 32%),
+  linear-gradient(135deg,rgba(194,242,228,.70),rgba(53,200,180,.30),rgba(164,207,74,.32)) !important;}
+.hero-logo{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:22px;margin-bottom:24px;}
+.hero-logo .brand-logo-row{display:flex;align-items:center;gap:20px;}
+.hero-logo .brand-mark{width:102px;height:102px;border-radius:35px;}
+.hero-logo .brand-mark svg{width:68px;height:68px;}
+.hero-logo .brand-name{font-size:clamp(62px,10vw,118px);line-height:.84;}
+.hero-logo .brand-sub{font-size:14px;letter-spacing:.14em;max-width:560px;color:#233044;}
+.hero-title{color:#06142a;text-shadow:0 1px 0 rgba(237,247,190,.35)}
+.hero-title .outline{background:linear-gradient(135deg,rgba(237,247,190,.68),rgba(194,242,228,.46));border-color:rgba(6,20,42,.78)}
+.lead{color:#25354a;}
+.hero-art{background:linear-gradient(140deg,rgba(6,82,100,.78),rgba(37,197,233,.42),rgba(164,207,74,.58)) !important;border-color:rgba(237,247,190,.44)!important;min-height:560px;}
+.mobility-art{position:absolute;inset:0;overflow:hidden;border-radius:42px;background:
+  radial-gradient(circle at 68% 12%,rgba(237,247,190,.85),transparent 26%),
+  linear-gradient(180deg,#075d82 0%,#25c5e9 23%,#c2f2e4 48%,#a4cf4a 100%);}
+.mobility-art::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.32) .6px,transparent .7px);background-size:4px 4px;mix-blend-mode:overlay;opacity:.75;}
+.hill{position:absolute;left:-12%;right:-12%;height:48%;border-radius:50% 50% 0 0/45% 45% 0 0;filter:drop-shadow(0 -14px 42px rgba(2,18,37,.12));}
+.hill.h1{bottom:-5%;background:linear-gradient(150deg,#1b985c,#a4cf4a 48%,#edf7be);transform:rotate(-3deg)}
+.hill.h2{bottom:16%;background:linear-gradient(150deg,#0e74b7,#25c5e9 42%,#c2f2e4);left:18%;opacity:.95;transform:rotate(5deg)}
+.hill.h3{bottom:33%;background:linear-gradient(150deg,#2daa6d,#a4cf4a 55%,#edf7be);right:8%;opacity:.96;transform:rotate(-6deg)}
+.access-path{position:absolute;left:12%;right:10%;bottom:15%;height:50%;border-radius:55% 45% 48% 52%;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(194,242,228,.52));clip-path:path('M 0 360 C 100 300 95 230 210 205 C 360 170 330 70 520 15 L 610 0 C 470 115 500 210 330 260 C 180 305 160 375 0 420 Z');opacity:.78;filter:blur(.2px);}
+.path-dot{position:absolute;width:18px;height:18px;border-radius:50%;background:#edf7be;box-shadow:0 0 0 8px rgba(237,247,190,.22),0 0 28px rgba(237,247,190,.8);}
+.path-dot.d1{left:22%;bottom:22%}.path-dot.d2{left:43%;bottom:37%}.path-dot.d3{left:60%;bottom:56%}.path-dot.d4{left:76%;bottom:69%}
+.micro-person{position:absolute;width:32px;height:32px;border-radius:50%;background:#06142a;box-shadow:0 0 0 5px rgba(237,247,190,.78);}
+.micro-person::after{content:"";position:absolute;left:7px;top:28px;width:44px;height:2px;background:#06142a;transform:rotate(25deg);transform-origin:left center;}
+.micro-person.p1{left:20%;bottom:26%;}.micro-person.p2{left:55%;bottom:52%;transform:scale(.85)}
+.hero-info-card{position:absolute;left:28px;right:28px;bottom:28px;border-radius:32px;padding:18px;display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,rgba(194,242,228,.72),rgba(237,247,190,.54))!important;border:1px solid rgba(237,247,190,.55);box-shadow:0 20px 60px rgba(2,18,37,.18);backdrop-filter:blur(20px)}
+.hero-info-icon{width:68px;height:68px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#25c5e9,#a4cf4a);color:white;box-shadow:0 14px 34px rgba(37,197,233,.25)}
+.feature-card{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 68%,#c2f2e4),rgba(37,197,233,.18))!important;}
+.feature-ico{width:74px;height:74px;border-radius:26px;background:linear-gradient(135deg,var(--accent),#35c8b4)!important;color:#06142a!important;box-shadow:0 18px 42px rgba(2,18,37,.13)}
+.stat-card{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 62%,#c2f2e4),rgba(37,197,233,.14))!important;}
+.table-like{background:linear-gradient(135deg,rgba(202,255,222,.42),rgba(37,197,233,.18))!important;}
+.table-like .row{border-bottom-color:rgba(6,20,42,.11)!important;}
+.status-banner{background:linear-gradient(135deg,color-mix(in srgb,var(--status) 32%,#c2f2e4),rgba(237,247,190,.38))!important;}
+/* Donut fix */
+.donut-wrap{grid-template-columns:minmax(220px,280px) 1fr;align-items:center;}
+.donut{width:260px;height:260px;overflow:visible;}
+.donut-box{width:260px;height:260px;}
+.donut-slice{cursor:pointer;transition:.2s ease;filter:drop-shadow(0 10px 14px rgba(2,18,37,.10));transform-box:fill-box;transform-origin:center;}
+.donut-slice:hover,.donut-slice.active{transform:scale(1.045);filter:drop-shadow(0 20px 22px rgba(2,18,37,.22));}
+.donut-center strong{font-size:44px;}
+.legend-item{transition:.2s ease;}
+.legend-item:hover,.legend-item.active{transform:translateX(5px);box-shadow:0 14px 32px rgba(2,18,37,.11)}
+.scan-actions .permit-btn{display:none!important;}
+.camera-card{background:linear-gradient(145deg,#06142a,#0b6b91 45%,#35c8b4)!important;}
+.bottom-nav{background:linear-gradient(135deg,rgba(194,242,228,.82),rgba(237,247,190,.55),rgba(53,200,180,.22))!important;}
+.bottom-nav button.active{background:linear-gradient(135deg,var(--role),var(--role2))!important;color:#fff;box-shadow:0 16px 34px color-mix(in srgb,var(--role) 28%,transparent)}
+@media (max-width:980px){.hero-logo .brand-name{font-size:64px}.hero-art{min-height:460px}.hero-main{gap:18px}.donut-wrap{grid-template-columns:1fr}.donut-box{margin:auto}.feature-row{grid-template-columns:1fr!important}.role-grid{grid-template-columns:1fr!important}}
+
+
+/* ==== v4 clickable map refinements ==== */
+.facility-line{pointer-events:auto;min-height:14px;z-index:8}.facility-line::before{content:"";position:absolute;left:0;right:0;top:-14px;bottom:-14px;border-radius:999px;background:transparent}.facility-line.active{height:14px!important}.facility-marker{z-index:9}.facility-pop-card{background:linear-gradient(135deg,rgba(194,242,228,.92),rgba(237,247,190,.82),rgba(53,200,180,.26))!important;color:#06142a}.fallback-satellite{position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(12,82,44,.72),transparent 24%),radial-gradient(circle at 18% 88%,rgba(8,58,34,.66),transparent 26%),linear-gradient(135deg,#213725,#3f5937 42%,#1b432b 100%);filter:saturate(1.15);opacity:.96}.sat-building{position:absolute;left:25%;top:20%;width:36%;height:44%;background:rgba(36,45,35,.84);clip-path:polygon(10% 12%,80% 2%,96% 46%,74% 92%,16% 80%,0 42%);box-shadow:inset 0 0 0 9px rgba(221,216,188,.22)}.sat-trees{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(30,88,40,.85),rgba(6,42,28,.74) 64%,transparent 66%);filter:blur(2px)}.sat-trees.t1{left:-8%;bottom:-10%;width:44%;height:42%}.sat-trees.t2{right:-10%;top:0;width:40%;height:54%}.sat-trees.t3{right:0;bottom:-12%;width:48%;height:44%}
+
+</style>
+
+<style>
+.small-btn.danger{background:linear-gradient(135deg,#ffe1e1,#ffd1d1)!important;color:#b42318!important;border:1px solid rgba(180,35,24,.18)}
+.report-card-rich{background:linear-gradient(135deg,rgba(202,255,222,.58),rgba(194,242,228,.44),rgba(237,247,190,.36))!important}
+.status-mini{border-radius:24px;padding:14px;text-align:center;border:1px solid rgba(6,20,42,.09);box-shadow:0 12px 32px rgba(2,18,37,.08)}
+.status-mini b{display:block;font-size:28px;line-height:1;letter-spacing:-.06em}.status-mini span{display:block;margin-top:5px;font-size:12px;font-weight:950;color:#334155}.status-mini.Masuk{background:linear-gradient(135deg,#fff0c7,#f6c34366)}.status-mini.Ditinjau{background:linear-gradient(135deg,#dbeafe,#2178ff33)}.status-mini.Dalam{background:linear-gradient(135deg,#ffedd5,#f9731633)}.status-mini.Selesai{background:linear-gradient(135deg,#dcfce7,#20b86633)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="filePicker" accept="image/*" />
+<div class="modal-backdrop" id="modal"></div>
+<div class="bottom-sheet" id="sheet"></div>
+<div class="notif-panel" id="notifPanel"></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="https://js.arcgis.com/4.29/"></script>
+<script>
+const WEBMAP_ID='4b5b9d9cd53840c988bcf4a3d51f8ce2';
+const $=id=>document.getElementById(id);
+const icons={
+  access:'<path d="M12 2.8a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4Z"/><path d="M12 9.6v4.1"/><path d="M8.2 11.1h7.6"/><path d="M10.5 13.6 7.2 21"/><path d="M13.5 13.6 16.8 21"/><path d="M5 13.2c-1.6 1-2.7 2.8-2.7 4.8a5.7 5.7 0 0 0 9.3 4.4"/><path d="M19 13.2c1.6 1 2.7 2.8 2.7 4.8a5.7 5.7 0 0 1-9.3 4.4"/>',
+  qr:'<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><path d="M14 14h2.5v2.5H14zM18.5 14H21v2.5M14 18.5h2.5V21M18.5 18.5H21V21"/>',
+  map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15"/><path d="M15 6v15"/>',
+  report:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5"/><path d="M9.5 13h5"/><path d="M9.5 17h7"/>',
+  user:'<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/>',
+  officer:'<path d="M12 3 4.5 6v5c0 5 3.2 8.6 7.5 10 4.3-1.4 7.5-5 7.5-10V6Z"/><path d="M9 12l2 2 4-5"/>',
+  home:'<path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9"/><path d="M9 21v-7h6v7"/>',
+  scan:'<path d="M7 3H4a1 1 0 0 0-1 1v3"/><path d="M17 3h3a1 1 0 0 1 1 1v3"/><path d="M7 21H4a1 1 0 0 1-1-1v-3"/><path d="M17 21h3a1 1 0 0 0 1-1v-3"/><path d="M7 12h10"/>',
+  settings:'<path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 3.6 1.7 1.7 0 0 0 10 2.05V2a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 3.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 8c.27.62.88 1.02 1.56 1.02H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  arrow:'<path d="M5 12h14"/><path d="m13 5 7 7-7 7"/>',
+  back:'<path d="M19 12H5"/><path d="m11 5-7 7 7 7"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 10.6a3 3 0 0 0 4.2 4.2"/><path d="M9.9 5.2A10.3 10.3 0 0 1 12 5c6.5 0 10 7 10 7a18.2 18.2 0 0 1-3.2 4.4"/><path d="M6.6 6.7A17.5 17.5 0 0 0 2 12s3.5 7 10 7a10.8 10.8 0 0 0 5.3-1.4"/>',
+  close:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  check:'<path d="m20 6-11 11-5-5"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z"/><circle cx="12" cy="13" r="3.5"/>',
+  route:'<path d="M6 19c3-8 9-6 12-14"/><circle cx="5" cy="20" r="2"/><circle cx="19" cy="4" r="2"/>',
+  ramp:'<path d="M3 18h18"/><path d="M5 18 17 7h4"/><path d="M15 9v9"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  trash:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 15H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+  logout:'<path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M21 3v18"/>',
+  filter:'<path d="M4 5h16"/><path d="M7 12h10"/><path d="M10 19h4"/>'
+};
+function icon(name,cls=''){return `<svg class="icon ${cls}" viewBox="0 0 24 24">${icons[name]||''}</svg>`}
+function brand(){return `<a class="brand" onclick="go('landing')"><span class="brand-mark"><svg viewBox="0 0 24 24">${icons.access}</svg></span><span><span class="brand-name">Si<span>Makses</span></span><span class="brand-sub">Sistem Informasi Monitoring Aksesibilitas</span></span></a>`}
+const facilities=[
+ {code:'GB-001',name:'Jalur Lurus Depan Gedung ULT',type:'Guiding Block',length:'15 m',material:'Beton',blocks:50,good:50,minor:0,major:0,condition:'Baik',note:'Tidak ada hambatan',checked:'2026-04-30',start:[107.574167,-6.872541],finish:[107.574213,-6.872647],photo:''},
+ {code:'GB-002',name:'Jalur Belok Masuk Gedung ULT',type:'Guiding Block',length:'6 m',material:'Beton',blocks:20,good:20,minor:0,major:0,condition:'Baik',note:'Tidak ada hambatan',checked:'2026-04-30',start:[107.574213,-6.872647],finish:[107.574218,-6.872814],photo:''},
+ {code:'GB-003',name:'Jalur Dalam Gedung ULT',type:'Guiding Block',length:'3,9 m',material:'Beton',blocks:13,good:13,minor:0,major:0,condition:'Baik',note:'Tidak ada hambatan',checked:'2026-04-30',start:[107.574218,-6.872814],finish:[107.574060,-6.872820],photo:''},
+ {code:'GB-004',name:'Jalur Belok Dalam Gedung ULT',type:'Guiding Block',length:'5,7 m',material:'Beton',blocks:19,good:19,minor:0,major:0,condition:'Baik',note:'Tidak ada hambatan',checked:'2026-04-30',start:[107.574059,-6.872820],finish:[107.574056,-6.872734],photo:''},
+ {code:'RP-001',name:'Ramp Pintu Masuk Direktorat',type:'Ramp',length:'3 m',material:'Beton + Plester Cat',blocks:'-',good:'-',minor:'-',major:'-',condition:'Baik',note:'Tidak ada hambatan',checked:'2026-04-30',start:[107.573891,-6.872608],finish:null,photo:''}
+];
+const defaultState={
+ page:'landing',history:[],mode:'register',role:null,mapFilter:'Semua',selectedFacility:'GB-001',reportTab:'Semua',notifTab:'Semua',donutHover:null,qrPermissionAsked:false,
+ users:{officer:{id:'officer-demo',role:'officer',name:'Bima Prasetya',nip:'198804302026041001',email:'bima@simakses.id',username:'bima.monitor',agency:'Dinas Pekerjaan Umum',position:'Petugas Monitoring',phone:'',photo:''},user:{id:'user-demo',role:'user',name:'Rani Aulia',email:'rani@email.com',phone:'081234567890',photo:''}},
+ current:null,
+ reports:[
+  {id:'LAP-GB-003-4821',userId:'user-demo',reporterName:'Rani Aulia',roleSource:'Pengguna',facilityCode:'GB-003',type:'Guiding Block',problem:'Guiding block tertutup halangan',description:'Ada barang yang menutup jalur sehingga pengguna kesulitan mengikuti arah.',status:'Masuk',createdAt:'03/06/2026 09:14',photo:'',repairPhoto:''},
+  {id:'LAP-RP-001-5720',userId:'user-demo',reporterName:'Rani Aulia',roleSource:'Pengguna',facilityCode:'RP-001',type:'Ramp',problem:'Permukaan ramp licin',description:'Permukaan ramp licin setelah hujan dan perlu penanganan.',status:'Ditinjau',createdAt:'03/06/2026 13:25',photo:'',repairPhoto:''},
+  {id:'LAP-GB-002-6298',userId:'user-demo',reporterName:'Rani Aulia',roleSource:'Pengguna',facilityCode:'GB-002',type:'Guiding Block',problem:'Guiding block kotor / licin',description:'Jalur perlu dibersihkan karena permukaan kotor.',status:'Dalam Perbaikan',createdAt:'04/06/2026 08:22',photo:'',repairPhoto:''},
+  {id:'LAP-GB-001-7344',userId:'user-demo',reporterName:'Rani Aulia',roleSource:'Pengguna',facilityCode:'GB-001',type:'Guiding Block',problem:'Blok guiding aus / warnanya pudar',description:'Sudah ditindaklanjuti dan jalur terlihat kembali jelas.',status:'Selesai',createdAt:'05/06/2026 10:10',photo:'',repairPhoto:''}
+ ],
+ notifications:[
+  {id:'N-1',role:'officer',userId:null,title:'Laporan baru masuk',body:'Laporan GB-003 menunggu verifikasi awal dari petugas.',time:'Hari ini 09:14',read:false,type:'report'},
+  {id:'N-2',role:'user',userId:'user-demo',title:'Laporan sedang ditinjau',body:'Laporan RP-001 sudah masuk tahap ditinjau oleh petugas.',time:'Hari ini 10:00',read:false,type:'status'},
+  {id:'N-3',role:'user',userId:'user-demo',title:'Perbaikan selesai',body:'Laporan GB-001 telah ditandai selesai.',time:'Kemarin 16:30',read:true,type:'status'}
+ ],draft:null,detailReportId:null
+};
+let state=loadState();
+let videoStream=null,qrLoop=null,mapView=null,mapLayer=null;
+function loadState(){try{let s=JSON.parse(localStorage.getItem('simaksesFreshV6Scoped')||'null'); if(s){s.page='landing';s.history=[];s.current=null;s.qrPermissionAsked=false;return {...defaultState,...s}}}catch(e){} return structuredClone(defaultState)}
+function save(){localStorage.setItem('simaksesFreshV6Scoped',JSON.stringify(state))}
+function go(page,opts={}){stopCamera(); if(page!==state.page && !opts.replace)state.history.push(state.page); state.page=page; Object.assign(state,opts); save(); render(); window.scrollTo({top:0,behavior:'smooth'})}
+function back(){stopCamera(); state.page=state.history.pop()||'landing';save();render()}
+function reset(){localStorage.removeItem('simaksesFreshV6Scoped');state=structuredClone(defaultState);render()}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t.timer);t.timer=setTimeout(()=>t.classList.remove('show'),2600)}
+function roleVars(role){return role==='officer'?`--role:var(--blue);--role2:var(--aqua);--roleSoft:#e8f6ff;`:`--role:var(--green);--role2:var(--green2);--roleSoft:#efffdf;`}
+function appTop(title,sub,active){const u=currentUser(); const unread=notifList().filter(n=>!n.read).length;return `<div class="app-header"><div class="header-left"><button class="back-btn" onclick="back()">${icon('back')}</button><div class="page-title"><h1>${title}</h1><p>${sub||''}</p></div></div><div class="header-actions"><button class="icon-btn" onclick="toggleNotif()">${icon('bell')}${unread?`<span class="badge-count">${unread}</span>`:''}</button><div class="profile-chip"><span class="avatar">${u.photo?`<img src="${u.photo}">`:initials(u.name)}</span><span class="chip-name"><b>${u.name}</b><br><small>${u.role==='officer'?'Petugas':'Pengguna'}</small></span></div></div></div>`}
+function bottomNav(active){let role=state.current?.role||'user'; const nav=[['homeOfficer','homeUser','home','Beranda'],['map','map','map','Peta'],['scanQR','scanQR','scan','Scan QR'],['reportsOfficer','userReports','report','Laporan'],['settings','settings','settings','Pengaturan']]; return `<div class="bottom-nav" style="${roleVars(role)}">${nav.map(n=>{let page=role==='officer'?n[0]:n[1];return `<button class="${active===page?'active':''}" onclick="go('${page}')">${icon(n[2])}<span>${n[3]}</span></button>`}).join('')}</div>`}
+function shell(active,title,sub,content){let role=state.current?.role||'user';return `<main class="app-page" style="${roleVars(role)}"><div class="app-layout">${appTop(title,sub,active)}${content}</div>${bottomNav(active)}</main>`}
+function currentUser(){if(!state.current)return state.users.user; return state.current.role==='officer'?state.users.officer:state.users.user}
+function initials(name){return (name||'SM').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase()}
+function facility(code){return facilities.find(f=>f.code===code)||facilities[0]}
+function statusColor(st){return st==='Masuk'?'#f6c343':st==='Ditinjau'?'#2178ff':st==='Dalam Perbaikan'?'#f97316':'#20b866'}
+function statusClass(st){return st==='Dalam Perbaikan'?'Dalam':st}
+function nowStr(){return new Date().toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace('.',':')}
+function addNotif(role,userId,title,body,type='status'){state.notifications.unshift({id:'N-'+Date.now()+Math.random().toString(16).slice(2),role,userId,title,body,time:nowStr(),read:false,type});save()}
+function notifList(){const u=currentUser();return state.notifications.filter(n=>n.role===u.role&&(u.role==='officer'||!n.userId||n.userId===u.id))}
+function setErr(id,msg){const el=$('e-'+id); if(el)el.textContent=msg||''}
+function clearErrs(){document.querySelectorAll('.error').forEach(e=>e.textContent='')}
+function val(id){return ($(id)?.value||'').trim()}
+function escapeHtml(s){return (s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function render(){closeNotif(); closeModal(false); closeSheet(false); const p=state.page; if(p==='landing')return renderLanding(); if(p==='roleSelect')return renderRoleSelect(); if(p==='registerOfficer')return renderAuth('officer','register'); if(p==='registerUser')return renderAuth('user','register'); if(p==='loginOfficer')return renderAuth('officer','login'); if(p==='loginUser')return renderAuth('user','login'); if(p==='homeOfficer')return renderHomeOfficer(); if(p==='homeUser')return renderHomeUser(); if(p==='map')return renderMap(); if(p==='scanQR')return renderScanQR(); if(p==='createReport')return renderCreateReport(); if(p==='reportSuccess')return renderReportSuccess(); if(p==='reportsOfficer')return renderOfficerReports(); if(p==='userReports')return renderUserReports(); if(p==='reportDetail')return renderReportDetail(); if(p==='settings')return renderSettings(); if(p==='profile')return renderProfile(); renderLanding()}
+function renderLanding(){state.current=null;save(); const app=$('app'); app.innerHTML=`<main class="page"><div class="page-inner"><div class="topbar"><div>${brand()}</div><div class="top-actions"><button class="pill" onclick="document.querySelector('#fitur').scrollIntoView({behavior:'smooth'})">Fitur</button><button class="pill" onclick="go('roleSelect',{mode:'login'})">Masuk</button><button class="pill dark" onclick="go('roleSelect',{mode:'register'})">Daftar</button></div></div><section class="hero-shell glass"><div class="hero-main"><div class="hero-copy"><span class="eyebrow"><span class="dot"></span> Menuju mobilitas tanpa batas</span><div class="hero-logo"><span class="brand-mark"><svg viewBox="0 0 24 24">${icons.access}</svg></span><span><span class="brand-name">Si<span>Makses</span></span><span class="brand-sub">Sistem Informasi Monitoring Aksesibilitas</span></span></div><h1 class="hero-title">Pantau <span class="outline">aksesibilitas</span> dengan lebih cepat dan inklusif.</h1><p class="lead">SiMakses membantu pemantauan fasilitas aksesibilitas seperti guiding block dan ramp melalui QR Code, peta GIS, laporan kondisi, dan riwayat tindak lanjut yang tersusun rapi.</p><div class="hero-actions"><button class="btn dark" onclick="go('roleSelect',{mode:'register'})">Daftar Sekarang ${icon('arrow')}</button><button class="btn light" onclick="go('roleSelect',{mode:'login'})">Masuk Akun</button></div></div><div class="hero-art"><div class="access-ribbon"><b>Peta fasilitas aksesibilitas</b><span class="chip Baik">Live Update</span></div><div class="map-preview"><div class="route-line a"></div><div class="route-line b"></div><div class="map-pin p1">${icon('check')}</div><div class="map-pin p2">${icon('map')}</div><div class="map-pin p3">${icon('ramp')}</div><div class="legend-card"><div class="legend-row"><span class="legend-dot"></span> Guiding Block</div><div class="legend-row"><span class="legend-dot" style="background:var(--yellow)"></span> Ramp</div><div class="legend-row"><span class="legend-dot" style="background:var(--red)"></span> Perlu tindak lanjut</div></div></div><div class="scan-float"><div class="qr-mini">${icon('qr','big')}</div><div><b>Scan QR Code</b><p style="margin:4px 0 0;color:#5f6f82;font-size:13px">Pindai kode fasilitas lalu kirim laporan kondisi.</p></div></div></div></div><div id="fitur" class="feature-row">${landingFeature('qr','QR Monitoring','Pantau kondisi fasilitas melalui pemindaian QR Code per jalur.','#c2f2e4')} ${landingFeature('map','Pemetaan GIS','Visualisasi sebaran fasilitas dan jalur aksesibilitas.','#35c8b4')} ${landingFeature('report','Lapor Cepat','Laporkan kendala, foto dokumentasi, dan pantau statusnya.','#edf7be')}</div></section></div></main>`; attachFeatureZoom()}
+function landingFeature(ic,title,body,accent){return `<article class="feature-card" style="--accent:${accent}" tabindex="0"><div class="feature-ico">${icon(ic)}</div><h3>${title}</h3><p>${body}</p></article>`}
+function attachFeatureZoom(){document.querySelectorAll('.feature-card').forEach(c=>{c.onclick=()=>{document.querySelectorAll('.feature-card').forEach(x=>{x.classList.remove('active');x.classList.add('dim')});c.classList.add('active');c.classList.remove('dim')};c.onmouseenter=()=>c.classList.add('active');c.onmouseleave=()=>c.classList.remove('active')})}
+function renderRoleSelect(){const isReg=state.mode==='register'; $('app').innerHTML=`<main class="page"><div class="page-inner"><div class="topbar"><div>${brand()}</div><button class="pill" onclick="back()">${icon('back')} Kembali</button></div><section class="auth-wrap"><div style="text-align:center;margin-bottom:24px"><span class="eyebrow"><span class="dot"></span>${isReg?'Pendaftaran akun':'Masuk akun'}</span><h1 class="hero-title" style="margin:16px auto 10px">Pilih peran Anda</h1><p class="lead" style="margin:auto">Setiap peran punya ruang kerja berbeda, tetapi tetap terhubung melalui data laporan yang sama.</p></div><div class="role-grid"><article class="role-card" style="--role:var(--blue);--role2:var(--aqua)" onclick="go('${isReg?'registerOfficer':'loginOfficer'}')"><div class="role-art">${roleSvg('officer')}</div><h2>Petugas</h2><p>Kelola fasilitas, pantau laporan, ubah status tindak lanjut, dan baca peta fasilitas.</p><button class="btn blue">Pilih Petugas ${icon('arrow')}</button></article><article class="role-card" style="--role:var(--green);--role2:var(--green2)" onclick="go('${isReg?'registerUser':'loginUser'}')"><div class="role-art">${roleSvg('user')}</div><h2>Pengguna</h2><p>Lihat fasilitas, scan QR, kirim laporan, dan pantau perkembangan laporan.</p><button class="btn green">Pilih Pengguna ${icon('arrow')}</button></article></div></section></div></main>`}
+function roleSvg(type){if(type==='officer')return `<svg viewBox="0 0 220 220" fill="none"><rect x="45" y="42" width="130" height="150" rx="34" fill="currentColor" opacity=".12"/><circle cx="110" cy="74" r="28" fill="currentColor" opacity=".22"/><path d="M76 165c6-30 62-30 68 0" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M110 28 62 47v38c0 36 21 63 48 74 27-11 48-38 48-74V47Z" stroke="currentColor" stroke-width="10" stroke-linejoin="round"/><path d="m92 91 15 15 31-37" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>`;return `<svg viewBox="0 0 220 220" fill="none"><rect x="34" y="44" width="152" height="136" rx="42" fill="currentColor" opacity=".12"/><circle cx="90" cy="86" r="30" fill="currentColor" opacity=".25"/><circle cx="139" cy="93" r="23" fill="currentColor" opacity=".18"/><path d="M42 168c12-44 83-46 98 0" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M121 162c7-23 46-24 55 0" stroke="currentColor" stroke-width="10" stroke-linecap="round"/><path d="M166 54c11 8 18 21 18 36" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M181 129c-3 10-9 19-17 26" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>`}
+function renderAuth(role,type){const reg=type==='register', off=role==='officer'; const style=roleVars(role); const title=reg?`Daftar ${off?'Petugas':'Pengguna'}`:`Masuk ${off?'Petugas':'Pengguna'}`; const visualTitle=off?'Ruang Monitoring Petugas':'Ruang Pengguna Aksesibel'; const desc=off?'Kelola data fasilitas, laporan, dan tindak lanjut secara terpadu.':'Laporkan kendala fasilitas dan pantau perkembangannya dari satu ruang.'; const fields=reg?(off?`<div class="grid cols-2"><div class="field"><label>Nama lengkap</label><input id="name" placeholder="Nama petugas"><div class="error" id="e-name"></div></div><div class="field"><label>NIP</label><input id="nip" placeholder="Nomor induk pegawai"><div class="error" id="e-nip"></div></div></div><div class="field"><label>Email / Username</label><input id="email" placeholder="email atau username"><div class="error" id="e-email"></div></div><div class="grid cols-2"><div class="field"><label>Instansi / Dinas</label><select id="agency"><option value="">Pilih instansi</option><option>Dinas Pekerjaan Umum</option><option>Dinas Bina Marga</option></select><div class="error" id="e-agency"></div></div><div class="field"><label>Jabatan</label><select id="position"><option value="">Pilih jabatan</option><option>Administrator</option><option>Petugas Monitoring</option></select><div class="error" id="e-position"></div></div></div>${passwordFields(true)}`:`<div class="field"><label>Nama lengkap</label><input id="name" placeholder="Nama pengguna"><div class="error" id="e-name"></div></div><div class="grid cols-2"><div class="field"><label>Email</label><input id="email" placeholder="email@example.com"><div class="error" id="e-email"></div></div><div class="field"><label>No HP</label><input id="phone" placeholder="08xxxxxxxxxx"><div class="error" id="e-phone"></div></div></div>${passwordFields(true)}`):(off?`<div class="field"><label>NIP</label><input id="nip" placeholder="NIP petugas"><div class="error" id="e-nip"></div></div><div class="field"><label>Nama pengguna</label><input id="username" placeholder="Nama pengguna"><div class="error" id="e-username"></div></div>${passwordFields(false)}<label class="checkline"><input type="checkbox" id="remember"> Ingat saya</label>`:`<div class="field"><label>Email / No HP</label><input id="login" placeholder="email atau no HP"><div class="error" id="e-login"></div></div>${passwordFields(false)}<label class="checkline"><input type="checkbox" id="remember"> Ingat saya</label>`); $('app').innerHTML=`<main class="page" style="${style}"><div class="page-inner"><div class="topbar"><div>${brand()}</div><button class="pill" onclick="back()">${icon('back')} Kembali</button></div><section class="auth-wrap"><div class="auth-card glass"><div class="auth-visual"><span class="eyebrow"><span class="dot"></span>${off?'Petugas':'Pengguna'}</span><div class="role-illustration">${roleSvg(role)}</div><h2>${visualTitle}</h2><p>${desc}</p></div><div class="form-card"><div class="form-title"><h2>${title}</h2><p>${reg?'Lengkapi data untuk membuat akun baru.':'Isi data akun untuk masuk ke sistem.'}</p></div><div class="form">${fields}<button class="btn ${off?'blue':'green'} block" onclick="submitAuth('${role}','${type}')">${title} ${icon('arrow')}</button></div></div></div></section></div></main>`}
+function passwordFields(confirm){return `<div class="grid ${confirm?'cols-2':''}"><div class="field"><label>Password</label><div class="pass-wrap"><input id="password" type="password" placeholder="Masukkan password"><button class="eye" type="button" onclick="togglePass('password',this)">${icon('eye')}</button></div><div class="error" id="e-password"></div></div>${confirm?`<div class="field"><label>Konfirmasi password</label><div class="pass-wrap"><input id="confirm" type="password" placeholder="Ulangi password"><button class="eye" type="button" onclick="togglePass('confirm',this)">${icon('eye')}</button></div><div class="error" id="e-confirm"></div></div>`:''}</div>`}
+function togglePass(id,btn){const inp=$(id);inp.type=inp.type==='password'?'text':'password';btn.innerHTML=icon(inp.type==='password'?'eye':'eyeoff')}
+function submitAuth(role,type){clearErrs(); let ok=true, off=role==='officer', reg=type==='register'; if(reg){['name','email','password','confirm'].forEach(id=>{if(!val(id)){setErr(id,'Wajib diisi');ok=false}}); if(val('password')!==val('confirm')){setErr('confirm','Password belum sama');ok=false} if(off){['nip','agency','position'].forEach(id=>{if(!val(id)){setErr(id,'Wajib diisi');ok=false}})} else {if(!val('phone')){setErr('phone','Wajib diisi');ok=false}} if(!ok)return; if(off){state.users.officer={...state.users.officer,id:'officer-'+Date.now(),name:val('name'),nip:val('nip'),email:val('email'),username:val('email'),agency:val('agency'),position:val('position'),role:'officer'}} else {state.users.user={...state.users.user,id:'user-'+Date.now(),name:val('name'),email:val('email'),phone:val('phone'),role:'user'}}} else {if(off){['nip','username','password'].forEach(id=>{if(!val(id)){setErr(id,'Wajib diisi');ok=false}}); if(!ok)return; state.users.officer={...state.users.officer,nip:val('nip'),username:val('username'),name:val('username')||state.users.officer.name,role:'officer'}} else {['login','password'].forEach(id=>{if(!val(id)){setErr(id,'Wajib diisi');ok=false}}); if(!ok)return; let login=val('login'); state.users.user={...state.users.user,email:login.includes('@')?login:state.users.user.email,phone:login.includes('@')?state.users.user.phone:login,name:login.includes('@')?login.split('@')[0]:'Pengguna '+login.slice(-4),role:'user'}}} state.current=role==='officer'?state.users.officer:state.users.user;save();go(role==='officer'?'homeOfficer':'homeUser',{replace:true})}
+function renderHomeOfficer(){const counts=countStatus(); const html=`<section class="dashboard-grid"><div class="grid"><div class="stat-grid">${statCard('Fasilitas Terpantau',facilities.length,'Aset aktif terdaftar','map','#c2f2e4','facilities')} ${statCard('Guiding Block',facilities.filter(f=>f.type==='Guiding Block').length,'Jalur pemandu aktif','route','#35c8b4','gb')} ${statCard('Ramp',facilities.filter(f=>f.type==='Ramp').length,'Akses bidang miring','ramp','#edf7be','ramp')} ${statCard('Kondisi Normal',facilities.filter(f=>f.condition==='Baik').length,'Fasilitas tanpa hambatan','check','#a4cf4a','normal')}</div><div class="content-card"><div class="section-title"><div><h3>Laporan Terbaru</h3><p>Ringkasan laporan yang perlu dipantau.</p></div><button class="pill" onclick="go('reportsOfficer')">Lihat semua</button></div><div class="list">${state.reports.slice().reverse().slice(0,4).map(reportItem).join('')}</div></div></div><div class="content-card"><div class="section-title"><div><h3>Status Laporan Bulanan</h3><p>Arahkan kursor ke bagian donat untuk menonjolkan status.</p></div></div>${donut(counts)}<div style="margin-top:14px" class="content-card"><div class="section-title"><div><h3>Notifikasi Petugas</h3><p>Pesan terbaru dari sistem.</p></div><button class="pill" onclick="toggleNotif(true)">${icon('bell')} Buka</button></div><div class="list">${notifList().slice(0,3).map(notifMini).join('')}</div></div></div></section>`; $('app').innerHTML=shell('homeOfficer','Beranda Petugas',`Hai, ${currentUser().name}. Pantau laporan dan fasilitas hari ini.`,html)}
+function countStatus(){return ['Masuk','Ditinjau','Dalam Perbaikan','Selesai'].reduce((a,s)=>{a[s]=state.reports.filter(r=>r.status===s).length;return a},{})}
+function donut(counts){const data=[['Masuk',counts.Masuk,'#f6c343'],['Ditinjau',counts.Ditinjau,'#2178ff'],['Dalam Perbaikan',counts['Dalam Perbaikan'],'#f97316'],['Selesai',counts.Selesai,'#20b866']]; const total=data.reduce((a,b)=>a+b[1],0)||1; let start=-90; const r=82,c=2*Math.PI*r; const slices=data.map(([name,v,color],i)=>{const pct=v/total; const len=pct*c; const dash=`${len} ${c-len}`; const rot=start; start+=pct*360; return `<circle class="slice ${state.donutHover===name?'active':''}" cx="120" cy="120" r="${r}" fill="none" stroke="${color}" stroke-width="34" stroke-linecap="round" stroke-dasharray="${dash}" transform="rotate(${rot} 120 120)" onmouseenter="state.donutHover='${name}';render()" onmouseleave="state.donutHover=null;render()"/>`}).join('');return `<div class="donut-wrap"><div class="donut-box"><svg class="donut" viewBox="0 0 240 240"><circle cx="120" cy="120" r="82" fill="none" stroke="rgba(2,18,37,.07)" stroke-width="34"/>${slices}</svg><div class="donut-center"><strong>${Object.values(counts).reduce((a,b)=>a+b,0)}</strong><span>Total laporan</span></div></div><div class="legend-list">${data.map(([n,v,c])=>`<div class="legend-item" onmouseenter="state.donutHover='${n}';render()" onmouseleave="state.donutHover=null;render()"><span class="legend-left"><span class="color-dot" style="--c:${c}"></span>${n}</span><b>${v}</b></div>`).join('')}</div></div>`}
+function statCard(label,num,desc,ic,accent,type){return `<article class="stat-card clickable" style="--accent:${accent}" onclick="openStatSheet('${type}')"><div class="stat-icon">${icon(ic)}</div><div class="num">${num}</div><div class="label">${label}</div><p>${desc}</p></article>`}
+function openStatSheet(type){let title='Fasilitas', list=facilities; if(type==='gb'){title='Daftar Guiding Block';list=facilities.filter(f=>f.type==='Guiding Block')} if(type==='ramp'){title='Daftar Ramp';list=facilities.filter(f=>f.type==='Ramp')} if(type==='normal'){title='Fasilitas Kondisi Normal';list=facilities.filter(f=>f.condition==='Baik')} sheet(`<div class="sheet-grab"></div><div class="modal-head"><h3>${title}</h3><button class="icon-btn" onclick="closeSheet()">${icon('close')}</button></div><div class="list">${list.map(f=>facilityItem(f)).join('')}</div>`)}
+function facilityItem(f){return `<div class="item clickable" onclick="state.selectedFacility='${f.code}';save();closeSheet();go('map')"><div class="thumb">${icon(f.type==='Ramp'?'ramp':'route')}</div><div class="grow"><h4>${f.code} — ${f.name}</h4><p>${f.type} • ${f.length} • ${f.note}</p></div><span class="chip Baik">${f.condition}</span></div>`}
+function reportItem(r){return `<div class="item clickable" onclick="state.detailReportId='${r.id}';save();go('reportDetail')"><div class="thumb">${r.photo?`<img src="${r.photo}">`:icon(r.type==='Ramp'?'ramp':'route')}</div><div class="grow"><h4>${r.problem}</h4><p>${r.id} • ${r.facilityCode} • ${r.createdAt}</p></div><span class="chip ${statusClass(r.status)}">${r.status}</span></div>`}
+function notifMini(n){return `<div class="item"><div class="thumb">${icon(n.type==='report'?'report':'bell')}</div><div class="grow"><h4>${n.title}</h4><p>${n.body}</p></div></div>`}
+function renderHomeUser(){const mine=state.reports.filter(r=>r.userId===currentUser().id); const html=`<section class="grid"><div class="stat-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${statCard('Fasilitas Terpantau',facilities.length,'Data fasilitas aktif','map','#c2f2e4','facilities')} ${statCard('Guiding Block',facilities.filter(f=>f.type==='Guiding Block').length,'Jalur pemandu tersedia','route','#35c8b4','gb')} ${statCard('Ramp',facilities.filter(f=>f.type==='Ramp').length,'Akses ramp terdata','ramp','#edf7be','ramp')}</div><div class="grid cols-2"><div class="content-card"><div class="section-title"><div><h3>Fasilitas Terdekat</h3><p>Data uji fasilitas aksesibilitas yang dapat dipantau.</p></div></div><div class="list">${facilities.map(facilityItem).join('')}</div></div><div class="content-card"><div class="section-title"><div><h3>Laporan Saya</h3><p>Perkembangan laporan yang kamu kirim.</p></div><button class="pill" onclick="go('userReports')">Lihat laporan</button></div><div class="list">${mine.length?mine.slice().reverse().slice(0,4).map(reportItem).join(''):'<div class="empty">Belum ada laporan. Gunakan menu Scan QR atau Laporan di bawah.</div>'}</div></div></div></section>`;$('app').innerHTML=shell('homeUser','Beranda Pengguna',`Hai, ${currentUser().name}. Temukan fasilitas dan pantau laporanmu.`,html)}
+function renderMap(){const role=state.current?.role||'user'; const filtered=filterFacilities(); const html=`<section class="map-layout"><div class="map-card"><div class="map-fallback">${fallbackMap(filtered)}</div><div id="arcgisMap"></div><div class="map-tools"><button class="tab ${state.mapFilter==='Semua'?'active':''}" onclick="setMapFilter('Semua')">Semua</button><button class="tab ${state.mapFilter==='Guiding Block'?'active':''}" onclick="setMapFilter('Guiding Block')">Guiding Block</button><button class="tab ${state.mapFilter==='Ramp'?'active':''}" onclick="setMapFilter('Ramp')">Ramp</button></div></div><aside class="map-panel"><div class="content-card"><div class="searchbar">${icon('filter')}<input placeholder="Cari kode atau lokasi" oninput="searchFacility(this.value)"></div></div><div class="content-card facility-detail" id="facilityDetail">${facilityDetail(facility(state.selectedFacility))}</div><div class="content-card"><div class="section-title"><div><h3>Daftar Fasilitas</h3><p>Filter aktif: ${state.mapFilter}</p></div></div><div class="list" id="facilityList">${filtered.map(f=>`<div class="item clickable" onclick="selectFacility('${f.code}')"><div class="thumb">${icon(f.type==='Ramp'?'ramp':'route')}</div><div class="grow"><h4>${f.code}</h4><p>${f.name}</p></div><span class="chip Baik">${f.condition}</span></div>`).join('')}</div></div></aside></section>`;$('app').innerHTML=shell('map','Peta Aksesibilitas','Peta ArcGIS dengan filter fasilitas dan detail jalur.',html); setTimeout(initArcGISMap,100)}
+function filterFacilities(){return facilities.filter(f=>state.mapFilter==='Semua'||f.type===state.mapFilter)}
+function setMapFilter(f){state.mapFilter=f; const avail=filterFacilities(); state.selectedFacility=avail[0]?.code||state.selectedFacility;save();renderMap()}
+function searchFacility(q){q=(q||'').toLowerCase(); document.querySelectorAll('#facilityList .item').forEach(it=>{it.style.display=it.textContent.toLowerCase().includes(q)?'flex':'none'})}
+function selectFacility(code){state.selectedFacility=code;save(); $('facilityDetail').innerHTML=facilityDetail(facility(code)); document.querySelectorAll('.facility-line,.facility-marker').forEach(el=>el.classList.toggle('active',el.dataset.code===code)); if(mapView&&mapLayer){let f=facility(code); let coords=f.finish?f.finish:f.start; mapView.goTo({center:coords,zoom:20}).catch(()=>{})}}
+function fallbackMap(list){return `<div class="facility-line ${state.selectedFacility==='GB-001'?'active':''}" data-code="GB-001" style="left:18%;top:32%;width:35%;--rot:rotate(24deg);transform:var(--rot)" onclick="selectFacility('GB-001')"></div><div class="facility-line ${state.selectedFacility==='GB-002'?'active':''}" data-code="GB-002" style="left:46%;top:45%;width:25%;--rot:rotate(78deg);transform:var(--rot)" onclick="selectFacility('GB-002')"></div><div class="facility-line ${state.selectedFacility==='GB-003'?'active':''}" data-code="GB-003" style="left:58%;top:62%;width:27%;--rot:rotate(-6deg);transform:var(--rot)" onclick="selectFacility('GB-003')"></div><div class="facility-line ${state.selectedFacility==='GB-004'?'active':''}" data-code="GB-004" style="left:42%;top:72%;width:24%;--rot:rotate(-33deg);transform:var(--rot)" onclick="selectFacility('GB-004')"></div><div class="facility-marker ${state.selectedFacility==='RP-001'?'active':''}" data-code="RP-001" style="left:34%;top:56%" onclick="selectFacility('RP-001')">${icon('ramp')}</div><div style="position:absolute;left:18px;bottom:18px;right:18px;border-radius:24px;background:rgba(255,255,255,.72);padding:13px;font-weight:900;color:#526173;z-index:5">Jika ArcGIS belum termuat, visual fallback ini tetap interaktif. Saat online, WebMap ArcGIS akan tampil di area ini.</div>`}
+function facilityDetail(f){return `<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><div class="photo-ph">${f.photo?`<img src="${f.photo}">`:icon(f.type==='Ramp'?'ramp':'route','big')}</div><div><h3 style="margin:0;font-size:24px;letter-spacing:-.05em">${f.code}</h3><p style="margin:5px 0 0;color:#667085">${f.name}</p></div></div><div class="table-like"><div class="row"><span>Jenis</span><span>${f.type}</span></div><div class="row"><span>Panjang</span><span>${f.length}</span></div><div class="row"><span>Material</span><span>${f.material}</span></div><div class="row"><span>Kondisi</span><span>${f.condition}</span></div><div class="row"><span>Catatan</span><span>${f.note}</span></div><div class="row"><span>Tanggal cek</span><span>${f.checked}</span></div></div><button class="btn ${state.current?.role==='officer'?'blue':'green'} block" style="margin-top:14px" onclick="startManualReport('${f.code}',false)">Buat Laporan</button>`}
+function initArcGISMap(){if(typeof require==='undefined'||!$('arcgisMap'))return; require(['esri/WebMap','esri/views/MapView','esri/layers/GraphicsLayer','esri/Graphic'],(WebMap,MapView,GraphicsLayer,Graphic)=>{try{const webmap=new WebMap({portalItem:{id:WEBMAP_ID}}); mapLayer=new GraphicsLayer(); webmap.add(mapLayer); mapView=new MapView({container:'arcgisMap',map:webmap,center:[107.57408,-6.87268],zoom:19,ui:{components:['zoom','attribution']}}); mapView.when(()=>drawFacilityGraphics(Graphic)).catch(()=>{});}catch(e){console.log(e)}})}
+function drawFacilityGraphics(Graphic){if(!mapLayer)return; mapLayer.removeAll(); filterFacilities().forEach(f=>{let g;if(f.type==='Guiding Block'&&f.finish){g=new Graphic({geometry:{type:'polyline',paths:[[f.start,f.finish]],spatialReference:{wkid:4326}},attributes:{code:f.code},symbol:{type:'simple-line',color:f.code===state.selectedFacility?[33,120,255,.95]:[32,184,102,.85],width:f.code===state.selectedFacility?8:5,cap:'round'}})}else{g=new Graphic({geometry:{type:'point',longitude:f.start[0],latitude:f.start[1]},attributes:{code:f.code},symbol:{type:'simple-marker',style:'circle',size:f.code===state.selectedFacility?18:14,color:[246,195,67,.95],outline:{color:[255,255,255,1],width:3}}})}mapLayer.add(g)}); mapView.on('click',ev=>{mapView.hitTest(ev).then(res=>{let gr=res.results.find(r=>r.graphic?.attributes?.code)?.graphic;if(gr)selectFacility(gr.attributes.code)})})}
+function renderScanQR(){const role=state.current?.role||'user'; const html=`<section class="qr-stage"><div class="camera-card"><video id="qrVideo" playsinline muted></video><canvas id="qrCanvas" style="display:none"></canvas><div class="camera-placeholder" id="cameraPlaceholder"><div style="text-align:center;max-width:320px"><div class="permission-hero">${icon('scan','big')}</div><h2 style="font-size:34px;margin:0 0 8px;letter-spacing:-.06em">Siap memindai QR</h2><p style="color:rgba(255,255,255,.75)">Izinkan kamera untuk membaca QR fasilitas secara langsung.</p></div></div><div class="scan-frame"></div><div class="scan-caption"><b>Arahkan kamera ke QR Code fasilitas</b><p style="margin:5px 0 0;color:rgba(255,255,255,.74)">Setelah QR terbaca, halaman langsung berpindah ke laporan hasil scan.</p></div></div><aside class="content-card"><div class="section-title"><div><h3>Scan QR Code</h3><p>Gunakan kamera, unggah gambar QR, atau uji kode untuk demo.</p></div></div><div class="scan-actions"><button class="btn ${role==='officer'?'blue':'green'} block" onclick="requestCameraPermission()">${icon('camera')} Izinkan kamera</button><button class="btn light block" onclick="chooseQRImage()">${icon('upload')} Scan dari gambar</button><button class="btn light block" onclick="manualScanSheet()">${icon('qr')} Uji kode QR</button><button class="btn ghost block" onclick="stopCamera();go('${role==='officer'?'homeOfficer':'homeUser'}')">Batal</button></div><div id="scanHint" style="margin-top:16px;color:#64748b;line-height:1.5;font-size:14px">QR idealnya berisi kode fasilitas seperti <b>GB-001</b>, <b>GB-002</b>, <b>GB-003</b>, <b>GB-004</b>, atau <b>RP-001</b>.</div></aside></section>`;$('app').innerHTML=shell('scanQR','Scan QR','Pindai QR fasilitas dan buat laporan otomatis.',html); setTimeout(()=>permissionModal(),250)}
+function permissionModal(){if(state.qrPermissionAsked)return; state.qrPermissionAsked=true;save(); modal(`<div style="text-align:center"><div class="permission-hero">${icon('camera','big')}</div><h3 style="font-size:28px;letter-spacing:-.05em;margin:0 0 8px">Izinkan akses kamera?</h3><p style="color:#64748b;line-height:1.55">SiMakses membutuhkan kamera untuk memindai QR Code fasilitas. Kamu tetap bisa scan dari gambar jika belum ingin mengaktifkan kamera.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn light block" onclick="closeModal()">Nanti</button><button class="btn ${state.current?.role==='officer'?'blue':'green'} block" onclick="closeModal();requestCameraPermission()">Izinkan</button></div></div>`)}
+async function requestCameraPermission(){try{const video=$('qrVideo'); if(!video)return; videoStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); video.srcObject=videoStream; await video.play(); $('cameraPlaceholder').style.display='none'; scanLoop();}catch(e){toast('Kamera belum dapat diakses. Gunakan scan dari gambar atau uji kode QR.')}}
+function stopCamera(){if(videoStream){videoStream.getTracks().forEach(t=>t.stop());videoStream=null} if(qrLoop){cancelAnimationFrame(qrLoop);qrLoop=null}}
+function scanLoop(){const video=$('qrVideo'),canvas=$('qrCanvas'); if(!video||!canvas)return; const ctx=canvas.getContext('2d'); const tick=()=>{if(video.readyState===video.HAVE_ENOUGH_DATA){canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.drawImage(video,0,0,canvas.width,canvas.height);const img=ctx.getImageData(0,0,canvas.width,canvas.height);if(window.jsQR){const code=jsQR(img.data,img.width,img.height);if(code){handleQR(code.data);return}}}qrLoop=requestAnimationFrame(tick)};tick()}
+function handleQR(data){let code=(data||'').trim();try{const j=JSON.parse(code);code=j.code||j.kode||code}catch(e){} code=code.toUpperCase();const f=facilities.find(x=>x.code===code);if(!f){toast('QR terbaca, tapi kode tidak cocok dengan data fasilitas.');return}stopCamera();state.draft={mode:'qr',facilityCode:f.code,type:f.type,problem:'',description:'',photo:'',step:'qr'};save();toast('QR berhasil dipindai');go('createReport',{replace:true})}
+function chooseQRImage(){pickImage(src=>{const img=new Image();img.onload=()=>{const c=$('qrCanvas')||document.createElement('canvas'),ctx=c.getContext('2d');c.width=img.width;c.height=img.height;ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,c.width,c.height);if(window.jsQR){const q=jsQR(d.data,d.width,d.height);q?handleQR(q.data):toast('QR tidak terbaca dari gambar')}else toast('Library QR belum termuat')};img.src=src})}
+function manualScanSheet(){sheet(`<div class="sheet-grab"></div><div class="modal-head"><h3>Uji kode QR</h3><button class="icon-btn" onclick="closeSheet()">${icon('close')}</button></div><p style="color:#64748b">Pilih kode fasilitas untuk simulasi pemindaian QR.</p><div class="grid cols-2">${facilities.map(f=>`<button class="btn light" onclick="closeSheet();handleQR('${f.code}')">${f.code}</button>`).join('')}</div>`)}
+function startManualReport(code,fromScan){const f=facility(code||'GB-001');state.draft={mode:fromScan?'qr':'manual',facilityCode:fromScan?f.code:'',type:fromScan?f.type:'',problem:'',description:'',photo:'',step:fromScan?'qr':1};save();go('createReport')}
+function renderCreateReport(){if(!state.draft)state.draft={mode:'manual',facilityCode:'',type:'',problem:'',description:'',photo:'',step:1}; const scan=state.draft.mode==='qr'; const f=facility(state.draft.facilityCode||'GB-001'); let body=''; if(scan){body=`<div class="content-card"><div class="section-title"><div><h3>Hasil Scan QR</h3><p>Detail fasilitas otomatis terisi. Lengkapi foto dan keluhan.</p></div><span class="chip Baik">${f.code}</span></div>${facilityDetailReadOnly(f)}<div class="form" style="margin-top:16px"><div class="field"><label>Keluhan / Deskripsi masalah</label><textarea id="draftDesc" placeholder="Jelaskan kendala pada fasilitas ini..." oninput="state.draft.description=this.value;save()">${escapeHtml(state.draft.description)}</textarea><div class="error" id="e-draftDesc"></div></div><div class="field"><label>Foto dokumentasi</label><button class="btn light" onclick="uploadDraftPhoto()">${icon('upload')} Pilih foto dari galeri</button>${state.draft.photo?`<img src="${state.draft.photo}" class="photo-preview">`:''}</div><button class="btn ${state.current?.role==='officer'?'blue':'green'} block" onclick="submitReportFromDraft()">Kirim Laporan ${icon('arrow')}</button></div></div>`} else {body=manualReportForm()} $('app').innerHTML=shell(state.current?.role==='officer'?'reportsOfficer':'userReports',scan?'Laporan Hasil Scan':'Buat Laporan Manual',scan?'Data fasilitas sudah terbaca dari QR.':'Isi data laporan secara manual.',body)}
+function facilityDetailReadOnly(f){return `<div class="table-like"><div class="row"><span>Kode</span><span>${f.code}</span></div><div class="row"><span>Lokasi</span><span>${f.name}</span></div><div class="row"><span>Jenis</span><span>${f.type}</span></div><div class="row"><span>Panjang</span><span>${f.length}</span></div><div class="row"><span>Material</span><span>${f.material}</span></div><div class="row"><span>Kondisi</span><span>${f.condition}</span></div></div>`}
+function manualReportForm(){const step=Number(state.draft.step||1); if(step===1)return `<div class="content-card"><div class="section-title"><div><h3>Data Fasilitas</h3><p>Pilih jenis dan fasilitas yang ingin dilaporkan.</p></div></div><div class="form"><div class="field"><label>Jenis fasilitas</label><select id="draftType" onchange="state.draft.type=this.value;state.draft.facilityCode='';save();render()"><option value="">Pilih jenis</option><option ${state.draft.type==='Guiding Block'?'selected':''}>Guiding Block</option><option ${state.draft.type==='Ramp'?'selected':''}>Ramp</option></select><div class="error" id="e-draftType"></div></div><div class="field"><label>Fasilitas</label><select id="draftFacility" onchange="state.draft.facilityCode=this.value;save();render()"><option value="">Pilih fasilitas</option>${facilities.filter(f=>!state.draft.type||f.type===state.draft.type).map(f=>`<option value="${f.code}" ${state.draft.facilityCode===f.code?'selected':''}>${f.code} — ${f.name}</option>`).join('')}</select><div class="error" id="e-draftFacility"></div></div>${state.draft.facilityCode?facilityDetailReadOnly(facility(state.draft.facilityCode)):''}<button class="btn ${state.current?.role==='officer'?'blue':'green'} block" onclick="validateManualStep1()">Selanjutnya ${icon('arrow')}</button></div></div>`; return `<div class="content-card"><div class="section-title"><div><h3>Detail Kendala</h3><p>Lengkapi masalah, deskripsi, dan foto bila ada.</p></div></div><div class="form"><div class="field"><label>Masalah utama</label><select id="draftProblem" onchange="state.draft.problem=this.value;save()"><option value="">Pilih masalah</option>${problemOptions(state.draft.type).map(p=>`<option ${state.draft.problem===p?'selected':''}>${p}</option>`).join('')}</select><div class="error" id="e-draftProblem"></div></div><div class="field"><label>Deskripsi</label><textarea id="draftDesc" placeholder="Jelaskan kendala yang ditemukan..." oninput="state.draft.description=this.value;save()">${escapeHtml(state.draft.description)}</textarea><div class="error" id="e-draftDesc"></div></div><div class="field"><label>Foto dokumentasi opsional</label><button class="btn light" onclick="uploadDraftPhoto()">${icon('upload')} Pilih foto dari galeri</button>${state.draft.photo?`<img src="${state.draft.photo}" class="photo-preview">`:''}</div><div style="display:flex;gap:10px"><button class="btn light" onclick="state.draft.step=1;save();render()">Kembali</button><button class="btn ${state.current?.role==='officer'?'blue':'green'}" onclick="submitReportFromDraft()">Kirim Laporan</button></div></div></div>`}
+function problemOptions(type){return type==='Ramp'?['Kemiringan ramp terlalu curam','Permukaan ramp rusak','Terdapat halangan di ramp','Pegangan ramp rusak / tidak ada','Ubin pemandu tidak tersedia / rusak']:['Guiding block tidak tersedia','Guiding block rusak','Guiding block terangkat / longgar','Guiding block tertutup halangan','Guiding block kotor / licin','Blok guiding aus / warnanya pudar']}
+function validateManualStep1(){clearErrs();let ok=true;if(!state.draft.type){setErr('draftType','Pilih jenis fasilitas');ok=false}if(!state.draft.facilityCode){setErr('draftFacility','Pilih fasilitas');ok=false}if(ok){state.draft.step=2;save();render()}}
+function uploadDraftPhoto(){pickImage(src=>{state.draft.photo=src;save();render()})}
+function submitReportFromDraft(){clearErrs(); if(!state.draft.description){setErr('draftDesc','Deskripsi wajib diisi');return} if(state.draft.mode!=='qr'&&!state.draft.problem){setErr('draftProblem','Pilih masalah utama');return} const f=facility(state.draft.facilityCode); const id=`LAP-${f.code}-${String(Date.now()).slice(-4)}`; const r={id,userId:currentUser().role==='user'?currentUser().id:'petugas',reporterName:currentUser().name,roleSource:currentUser().role==='officer'?'Petugas':'Pengguna',facilityCode:f.code,type:f.type,problem:state.draft.problem||'Kendala hasil scan QR',description:state.draft.description,status:'Masuk',createdAt:nowStr(),photo:state.draft.photo,repairPhoto:''}; state.reports.push(r); state.detailReportId=id; addNotif('officer',null,'Laporan baru masuk',`${r.problem} pada ${r.facilityCode} dikirim oleh ${r.reporterName}.`,'report'); if(currentUser().role==='user')addNotif('user',currentUser().id,'Laporan berhasil dikirim',`Laporan ${r.id} sudah masuk ke sistem dan menunggu verifikasi.`,'status'); state.draft=null;save();go('reportSuccess')}
+function renderReportSuccess(){const r=state.reports.find(x=>x.id===state.detailReportId)||state.reports.at(-1);$('app').innerHTML=shell(currentUser().role==='officer'?'reportsOfficer':'userReports','Laporan Terkirim','Data laporan sudah tersimpan dan dapat dipantau.',`<div class="content-card"><div style="display:flex;gap:16px;align-items:center"><div class="stat-icon" style="background:linear-gradient(135deg,var(--green),var(--green2))">${icon('check')}</div><div><h3 style="font-size:30px;letter-spacing:-.06em;margin:0">Laporan berhasil dikirim</h3><p style="color:#64748b;margin:5px 0 0">Nomor laporan <b>${r.id}</b></p></div></div><div class="table-like" style="margin-top:18px"><div class="row"><span>Fasilitas</span><span>${r.facilityCode}</span></div><div class="row"><span>Masalah</span><span>${r.problem}</span></div><div class="row"><span>Status</span><span>${r.status}</span></div></div><div style="display:flex;gap:10px;margin-top:16px"><button class="btn light" onclick="go('${currentUser().role==='officer'?'homeOfficer':'homeUser'}')">Beranda</button><button class="btn ${currentUser().role==='officer'?'blue':'green'}" onclick="go('${currentUser().role==='officer'?'reportsOfficer':'userReports'}')">Lihat Laporan</button></div></div>`)}
+function renderOfficerReports(){const tabs=['Semua','Masuk','Ditinjau','Dalam Perbaikan','Selesai']; const list=state.reports.filter(r=>state.reportTab==='Semua'||r.status===state.reportTab);$('app').innerHTML=shell('reportsOfficer','Daftar Laporan','Kelola status laporan dan bukti tindak lanjut.',`<div class="content-card"><div class="tabs">${tabs.map(t=>`<button class="tab ${state.reportTab===t?'active':''}" onclick="state.reportTab='${t}';save();renderOfficerReports()">${t}</button>`).join('')}</div><div class="list">${list.length?list.slice().reverse().map(reportItem).join(''):'<div class="empty">Tidak ada laporan pada status ini.</div>'}</div></div>`)}
+function renderUserReports(){const tabs=['Semua','Masuk','Ditinjau','Dalam Perbaikan','Selesai']; const mine=state.reports.filter(r=>r.userId===currentUser().id||(currentUser().id==='user-demo'&&r.userId==='user-demo')); const list=mine.filter(r=>state.reportTab==='Semua'||r.status===state.reportTab); $('app').innerHTML=shell('userReports','Laporan Saya','Pantau perkembangan laporan yang sudah kamu kirim.',`<div class="content-card"><div class="tabs">${tabs.map(t=>`<button class="tab ${state.reportTab===t?'active':''}" onclick="state.reportTab='${t}';save();renderUserReports()">${t}</button>`).join('')}</div><div class="list">${list.length?list.slice().reverse().map(reportItem).join(''):'<div class="empty">Belum ada laporan pada status ini.</div>'}</div><button class="btn green block" style="margin-top:14px" onclick="startManualReport(null,false)">Buat Laporan Manual</button></div>`)}
+function renderReportDetail(){const r=state.reports.find(x=>x.id===state.detailReportId)||state.reports[0]; const f=facility(r.facilityCode); const officer=currentUser().role==='officer'; const body=`<section class="report-layout"><div class="content-card"><div class="status-banner" style="--status:${statusColor(r.status)}"><span class="chip ${statusClass(r.status)}">${r.status}</span><h3 style="font-size:28px;letter-spacing:-.05em;margin:10px 0 4px">${r.problem}</h3><p style="margin:0;color:#5d6b7e">${r.id} • ${r.createdAt}</p></div><div style="margin-top:16px">${facilityDetailReadOnly(f)}</div>${r.photo?`<h4>Foto laporan</h4><img src="${r.photo}" class="photo-preview">`:''}</div><div class="content-card"><div class="section-title"><div><h3>Detail Tindak Lanjut</h3><p>${officer?'Ubah status dan unggah bukti perbaikan.':'Status mengikuti pembaruan petugas.'}</p></div></div><div class="table-like"><div class="row"><span>Pelapor</span><span>${r.reporterName}</span></div><div class="row"><span>Sumber</span><span>${r.roleSource}</span></div><div class="row"><span>Deskripsi</span><span>${r.description}</span></div></div>${officer?`<div class="form" style="margin-top:16px"><div class="field"><label>Status saat ini</label><select id="reportStatus"><option ${r.status==='Masuk'?'selected':''}>Masuk</option><option ${r.status==='Ditinjau'?'selected':''}>Ditinjau</option><option ${r.status==='Dalam Perbaikan'?'selected':''}>Dalam Perbaikan</option><option ${r.status==='Selesai'?'selected':''}>Selesai</option></select></div><div class="field"><label>Foto bukti perbaikan</label><button class="btn light" onclick="uploadRepairPhoto('${r.id}')">${icon('upload')} Tambah foto dari galeri</button>${r.repairPhoto?`<img src="${r.repairPhoto}" class="photo-preview">`:''}</div><button class="btn blue block" onclick="saveReportStatus('${r.id}')">Simpan Perubahan</button></div>`:`${r.repairPhoto?`<h4>Bukti perbaikan</h4><img src="${r.repairPhoto}" class="photo-preview">`:''}`}</div></section>`; $('app').innerHTML=shell(officer?'reportsOfficer':'userReports','Detail Laporan',r.id,body)}
+function uploadRepairPhoto(id){pickImage(src=>{const r=state.reports.find(x=>x.id===id);r.repairPhoto=src;save();renderReportDetail()})}
+function saveReportStatus(id){const r=state.reports.find(x=>x.id===id); const old=r.status; r.status=$('reportStatus').value; save(); if(old!==r.status){addNotif('user',r.userId,'Status laporan diperbarui',`Laporan ${r.id} berubah dari ${old} menjadi ${r.status}.`,'status')} toast('Status laporan berhasil diperbarui'); renderReportDetail()}
+function renderSettings(){const choices=`<div class="grid cols-3"><article class="feature-card" style="--accent:#c2f2e4" onclick="go('profile')"><div class="feature-ico">${icon('user')}</div><h3>Profil Saya</h3><p>Lihat dan ubah data akun, foto profil, serta password.</p></article><article class="feature-card" style="--accent:#35c8b4" onclick="aboutModal()"><div class="feature-ico">${icon('info')}</div><h3>Tentang SiMakses</h3><p>Informasi singkat tentang sistem monitoring aksesibilitas.</p></article><article class="feature-card" style="--accent:#edf7be" onclick="logoutModal()"><div class="feature-ico">${icon('logout')}</div><h3>Keluar Akun</h3><p>Keluar dari sesi dan kembali ke landing page.</p></article></div>`;$('app').innerHTML=shell('settings','Pengaturan','Pilih menu pengaturan akun.',choices)}
+function renderProfile(){const u=currentUser(),off=u.role==='officer'; const body=`<div class="auth-card glass" style="grid-template-columns:.75fr 1.25fr"><div class="auth-visual"><div class="role-illustration" style="overflow:hidden">${u.photo?`<img src="${u.photo}" style="width:100%;height:100%;object-fit:cover">`:roleSvg(u.role)}</div><button class="btn light block" onclick="uploadProfilePhoto()">${icon('upload')} Ganti Foto</button><h2>${u.name}</h2><p>${off?u.position:'Pengguna Umum'}</p></div><div class="form-card"><div class="form-title"><h2>Profil Saya</h2><p>Data dari daftar/masuk otomatis tampil di sini.</p></div><div class="form"><div class="field"><label>Nama</label><input id="pfName" value="${escapeHtml(u.name)}"></div>${off?`<div class="field"><label>NIP</label><input id="pfNip" value="${escapeHtml(u.nip||'')}"></div><div class="grid cols-2"><div class="field"><label>Instansi</label><select id="pfAgency"><option ${u.agency==='Dinas Pekerjaan Umum'?'selected':''}>Dinas Pekerjaan Umum</option><option ${u.agency==='Dinas Bina Marga'?'selected':''}>Dinas Bina Marga</option></select></div><div class="field"><label>Jabatan</label><select id="pfPosition"><option ${u.position==='Administrator'?'selected':''}>Administrator</option><option ${u.position==='Petugas Monitoring'?'selected':''}>Petugas Monitoring</option></select></div></div>`:`<div class="field"><label>No HP</label><input id="pfPhone" value="${escapeHtml(u.phone||'')}"></div>`}<div class="field"><label>Email</label><input id="pfEmail" value="${escapeHtml(u.email||'')}"></div><div class="grid cols-2"><div class="field"><label>Password baru</label><div class="pass-wrap"><input id="pfPass" type="password" placeholder="Opsional"><button class="eye" type="button" onclick="togglePass('pfPass',this)">${icon('eye')}</button></div></div><div class="field"><label>Konfirmasi password</label><div class="pass-wrap"><input id="pfPass2" type="password" placeholder="Opsional"><button class="eye" type="button" onclick="togglePass('pfPass2',this)">${icon('eye')}</button></div></div></div><button class="btn ${off?'blue':'green'} block" onclick="saveProfile()">Simpan Perubahan</button></div></div></div>`;$('app').innerHTML=shell('settings','Profil Saya','Edit data akun dan foto profil.',body)}
+function uploadProfilePhoto(){pickImage(src=>{const u=currentUser();u.photo=src; if(u.role==='officer')state.users.officer=u; else state.users.user=u; state.current=u;save();renderProfile()})}
+function saveProfile(){const u=currentUser();u.name=val('pfName')||u.name;u.email=val('pfEmail')||u.email;if(u.role==='officer'){u.nip=val('pfNip');u.agency=val('pfAgency');u.position=val('pfPosition')}else u.phone=val('pfPhone'); if(u.role==='officer')state.users.officer=u; else state.users.user=u; state.current=u; save();toast('Profil berhasil diperbarui');renderProfile()}
+function aboutModal(){modal(`<div style="text-align:center"><div class="about-mark"><svg class="icon big" viewBox="0 0 24 24">${icons.access}</svg></div><h3 style="font-size:30px;letter-spacing:-.06em;margin:0 0 8px">Tentang SiMakses</h3><p style="color:#64748b;line-height:1.6">SiMakses adalah sistem informasi monitoring aksesibilitas yang membantu pemetaan fasilitas, pemindaian QR, pelaporan cepat, dan tindak lanjut kondisi fasilitas secara terstruktur.</p><button class="btn dark block" onclick="closeModal()">Tutup</button></div>`)}
+function logoutModal(){modal(`<div class="modal-head"><h3>Keluar akun?</h3><button class="icon-btn" onclick="closeModal()">${icon('close')}</button></div><p style="color:#64748b">Kamu akan kembali ke landing page.</p><div style="display:flex;gap:10px"><button class="btn light block" onclick="closeModal()">Batal</button><button class="btn red block" onclick="state.current=null;save();closeModal();go('landing',{replace:true})">Ya, keluar</button></div>`)}
+function toggleNotif(force){const p=$('notifPanel'); if(force===true||!p.classList.contains('show')){renderNotif();p.classList.add('show')}else p.classList.remove('show')}
+function closeNotif(){const p=$('notifPanel'); if(p)p.classList.remove('show')}
+function renderNotif(){const list=notifList().filter(n=>state.notifTab==='Semua'||(state.notifTab==='Belum Dibaca'?!n.read:n.type==='info')); $('notifPanel').innerHTML=`<div class="modal-head"><h3>Notifikasi</h3><button class="icon-btn" onclick="closeNotif()">${icon('close')}</button></div><div class="tabs"><button class="tab ${state.notifTab==='Semua'?'active':''}" onclick="state.notifTab='Semua';save();renderNotif()">Semua</button><button class="tab ${state.notifTab==='Belum Dibaca'?'active':''}" onclick="state.notifTab='Belum Dibaca';save();renderNotif()">Belum dibaca</button></div><div class="notif-actions"><button class="small-btn" onclick="markAllRead()">Tandai semua dibaca</button><button class="small-btn" onclick="clearAllNotif()">Hapus semua</button></div><div class="list" style="margin-top:12px">${list.length?list.map(n=>`<div class="notif-item ${n.read?'':'unread'}"><h4>${n.title}</h4><p>${n.body}</p><small style="color:#7b8794;font-weight:800">${n.time}</small><div class="notif-actions"><button class="small-btn" onclick="markNotif('${n.id}')">Tandai dibaca</button><button class="small-btn" onclick="deleteNotif('${n.id}')">Hapus</button></div></div>`).join(''):'<div class="empty">Tidak ada notifikasi.</div>'}</div>`}
+function markNotif(id){const n=state.notifications.find(x=>x.id===id); if(n)n.read=true;save();renderNotif();render()}
+function deleteNotif(id){state.notifications=state.notifications.filter(n=>n.id!==id);save();renderNotif();render()}
+function markAllRead(){notifList().forEach(n=>n.read=true);save();renderNotif();render()}
+function clearAllNotif(){const ids=notifList().map(n=>n.id);state.notifications=state.notifications.filter(n=>!ids.includes(n.id));save();renderNotif();render()}
+function pickImage(cb){const fp=$('filePicker');fp.value='';fp.onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(file)};fp.click()}
+function modal(html){const m=$('modal');m.innerHTML=`<div class="modal-card">${html}</div>`;m.classList.add('show')}
+function closeModal(clear=true){const m=$('modal');m.classList.remove('show');if(clear)m.innerHTML=''}
+function sheet(html){const s=$('sheet');s.innerHTML=html;s.classList.add('show')}
+function closeSheet(clear=true){const s=$('sheet');s.classList.remove('show');if(clear)setTimeout(()=>s.innerHTML='',250)}
+window.addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+
+
+/* ==== v3 overrides: richer color, no landing map, proper donut, manual report split, scan permission handled by browser ==== */
+function brand(){return `<a class="brand" onclick="go('landing')"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 3c1.9 0 3.4 1.5 3.4 3.4S13.9 9.8 12 9.8 8.6 8.3 8.6 6.4 10.1 3 12 3Z" fill="currentColor" opacity=".98"/><path d="M12 10.5v5.1" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M7.1 11.5c1.7 1.1 3.2 1.6 4.9 1.6s3.2-.5 4.9-1.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M8.2 15.2 5.5 20M15.8 15.2l2.7 4.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M5.3 7.5c-1.8.8-3.1 2.4-3.5 4.4M18.7 7.5c1.8.8 3.1 2.4 3.5 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity=".8"/><path d="M4.9 20.2c2.1-.2 3.8-.7 5.2-1.6M19.1 20.2c-2.1-.2-3.8-.7-5.2-1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity=".8"/></svg></span><span><span class="brand-name">Si<span>Makses</span></span><span class="brand-sub">Sistem Informasi Monitoring Aksesibilitas</span></span></a>`}
+function renderLanding(){state.current=null;save();$('app').innerHTML=`<main class="page"><div class="page-inner"><div class="topbar"><div>${brand()}</div><div class="top-actions"><button class="pill" onclick="document.querySelector('#fitur').scrollIntoView({behavior:'smooth'})">Fitur</button><button class="pill" onclick="go('roleSelect',{mode:'login'})">Masuk</button><button class="pill dark" onclick="go('roleSelect',{mode:'register'})">Daftar</button></div></div><section class="hero-shell glass"><div class="hero-main"><div class="hero-copy"><span class="eyebrow"><span class="dot"></span> Menuju mobilitas tanpa batas</span><div class="hero-logo"><div class="brand-logo-row"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 3c1.9 0 3.4 1.5 3.4 3.4S13.9 9.8 12 9.8 8.6 8.3 8.6 6.4 10.1 3 12 3Z" fill="currentColor"/><path d="M12 10.5v5.1" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M7.1 11.5c1.7 1.1 3.2 1.6 4.9 1.6s3.2-.5 4.9-1.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M8.2 15.2 5.5 20M15.8 15.2l2.7 4.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M5.3 7.5c-1.8.8-3.1 2.4-3.5 4.4M18.7 7.5c1.8.8 3.1 2.4 3.5 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity=".8"/></svg></span><span class="brand-name">Si<span>Makses</span></span></div><span class="brand-sub">Sistem Informasi Monitoring Aksesibilitas</span></div><h1 class="hero-title">Ruang monitoring <span class="outline">akses</span> yang ramah untuk semua.</h1><p class="lead">SiMakses membantu pemantauan guiding block, ramp, QR Code, laporan kondisi, dan tindak lanjut fasilitas aksesibilitas tanpa mengunci sistem pada satu lokasi tertentu.</p><div class="hero-actions"><button class="btn dark" onclick="go('roleSelect',{mode:'register'})">Daftar Sekarang ${icon('arrow')}</button><button class="btn light" onclick="go('roleSelect',{mode:'login'})">Masuk Akun</button></div></div><div class="hero-art"><div class="mobility-art"><div class="hill h3"></div><div class="hill h2"></div><div class="hill h1"></div><div class="access-path"></div><span class="path-dot d1"></span><span class="path-dot d2"></span><span class="path-dot d3"></span><span class="path-dot d4"></span><span class="micro-person p1"></span><span class="micro-person p2"></span></div><div class="hero-info-card"><div class="hero-info-icon">${icon('route','big')}</div><div><b>Jalur akses yang terbaca, terpantau, dan bisa dilaporkan.</b><p style="margin:5px 0 0;color:#334155;font-size:13px;line-height:1.45">Ilustrasi mobilitas dibuat dari palet mint, aqua, lime, dan deep teal agar halaman tidak terasa putih kosong.</p></div></div></div></div><div id="fitur" class="feature-row">${landingFeature('qr','QR Monitoring','Pindai QR per jalur untuk membaca data fasilitas dan membuat laporan otomatis.','#25c5e9')} ${landingFeature('map','Pemetaan GIS','Pantau sebaran guiding block dan ramp melalui peta aksesibilitas.','#35c8b4')} ${landingFeature('report','Lapor Cepat','Kirim kendala, foto dokumentasi, dan pantau status tindak lanjut.','#a4cf4a')}</div></section></div></main>`;attachFeatureZoom()}
+function polarToCartesian(cx,cy,r,angle){const a=(angle-90)*Math.PI/180;return {x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)}}
+function arcPath(cx,cy,rOuter,rInner,start,end){const so=polarToCartesian(cx,cy,rOuter,end), eo=polarToCartesian(cx,cy,rOuter,start), si=polarToCartesian(cx,cy,rInner,end), ei=polarToCartesian(cx,cy,rInner,start);const large=end-start<=180?0:1;return `M ${so.x} ${so.y} A ${rOuter} ${rOuter} 0 ${large} 0 ${eo.x} ${eo.y} L ${ei.x} ${ei.y} A ${rInner} ${rInner} 0 ${large} 1 ${si.x} ${si.y} Z`}
+function donut(counts){const data=[['Masuk',counts.Masuk||0,'#f6c343'],['Ditinjau',counts.Ditinjau||0,'#2178ff'],['Dalam Perbaikan',counts['Dalam Perbaikan']||0,'#f97316'],['Selesai',counts.Selesai||0,'#20b866']];const total=data.reduce((a,b)=>a+b[1],0)||1;let start=-90;const paths=data.map(([name,v,color],i)=>{const val=v||0.01;const deg=(val/total)*360;const end=start+deg-2;const d=arcPath(130,130,100,62,start,end);start+=deg;return `<path class="donut-slice ${state.donutHover===name?'active':''}" d="${d}" fill="${color}" onmouseenter="state.donutHover='${name}';this.classList.add('active')" onmouseleave="state.donutHover=null;this.classList.remove('active')"></path>`}).join('');return `<div class="donut-wrap"><div class="donut-box"><svg class="donut" viewBox="0 0 260 260"><circle cx="130" cy="130" r="100" fill="rgba(2,18,37,.07)"/><circle cx="130" cy="130" r="62" fill="rgba(194,242,228,.70)"/>${paths}<circle cx="130" cy="130" r="56" fill="url(#donutInner)"/><defs><linearGradient id="donutInner" x1="0" x2="1"><stop offset="0" stop-color="#c2f2e4"/><stop offset="1" stop-color="#edf7be"/></linearGradient></defs></svg><div class="donut-center"><strong>${Object.values(counts).reduce((a,b)=>a+b,0)}</strong><span>Total laporan</span></div></div><div class="legend-list">${data.map(([n,v,c])=>`<div class="legend-item ${state.donutHover===n?'active':''}" onmouseenter="state.donutHover='${n}';renderHomeOfficer()" onmouseleave="state.donutHover=null;renderHomeOfficer()"><span class="legend-left"><span class="color-dot" style="--c:${c}"></span>${n}</span><b>${v}</b></div>`).join('')}</div></div>`}
+function renderScanQR(){const role=state.current?.role||'user';const html=`<section class="qr-stage"><div class="camera-card"><video id="qrVideo" playsinline muted></video><canvas id="qrCanvas" style="display:none"></canvas><div class="camera-placeholder" id="cameraPlaceholder"><div style="text-align:center;max-width:340px"><div class="permission-hero">${icon('scan','big')}</div><h2 style="font-size:34px;margin:0 0 8px;letter-spacing:-.06em">Arahkan kamera ke QR</h2><p style="color:rgba(255,255,255,.76)">Browser akan meminta izin kamera secara otomatis. Setelah QR terbaca, kamu langsung masuk ke laporan hasil scan.</p></div></div><div class="scan-frame"></div><div class="scan-caption"><b>Arahkan kamera ke QR Code fasilitas</b><p style="margin:5px 0 0;color:rgba(255,255,255,.74)">QR berisi kode jalur seperti GB-001 atau RP-001.</p></div></div><aside class="content-card"><div class="section-title"><div><h3>Scan QR Code</h3><p>Kamera aktif otomatis. Opsi lain tersedia untuk uji coba.</p></div></div><div class="scan-actions"><button class="btn light block" onclick="chooseQRImage()">${icon('upload')} Scan dari gambar</button><button class="btn light block" onclick="manualScanSheet()">${icon('qr')} Uji kode QR</button><button class="btn ghost block" onclick="stopCamera();go('${role==='officer'?'homeOfficer':'homeUser'}')">Batal</button></div><div id="scanHint" style="margin-top:16px;color:#334155;line-height:1.5;font-size:14px">Kalau kamera tidak muncul, buka file lewat localhost atau Netlify agar izin kamera browser aktif.</div></aside></section>`;$('app').innerHTML=shell('scanQR','Scan QR','Pindai QR fasilitas dan buat laporan otomatis.',html);setTimeout(requestCameraPermission,350)}
+function manualReportForm(){const step=Number(state.draft.step||1);if(step===1)return `<div class="content-card"><div class="section-title"><div><h3>Data Laporan Manual</h3><p>Isi sendiri jenis dan fasilitas. Detail otomatis hanya berlaku untuk laporan dari Scan QR.</p></div></div><div class="form"><div class="field"><label>Jenis fasilitas</label><select id="draftType" onchange="state.draft.type=this.value;state.draft.facilityCode='';save();render()"><option value="">Pilih jenis</option><option ${state.draft.type==='Guiding Block'?'selected':''}>Guiding Block</option><option ${state.draft.type==='Ramp'?'selected':''}>Ramp</option></select><div class="error" id="e-draftType"></div></div><div class="field"><label>Fasilitas / jalur</label><select id="draftFacility" onchange="state.draft.facilityCode=this.value;save();render()"><option value="">Pilih fasilitas</option>${facilities.filter(f=>!state.draft.type||f.type===state.draft.type).map(f=>`<option value="${f.code}" ${state.draft.facilityCode===f.code?'selected':''}>${f.code} — ${f.name}</option>`).join('')}</select><div class="error" id="e-draftFacility"></div></div>${state.draft.facilityCode?`<div class="item"><div class="thumb">${icon(state.draft.type==='Ramp'?'ramp':'route')}</div><div class="grow"><h4>${state.draft.facilityCode} dipilih</h4><p>Data lengkap tidak ditampilkan otomatis pada laporan manual. Lanjutkan untuk mengisi kendala.</p></div></div>`:''}<button class="btn ${state.current?.role==='officer'?'blue':'green'} block" onclick="validateManualStep1()">Selanjutnya ${icon('arrow')}</button></div></div>`;return `<div class="content-card"><div class="section-title"><div><h3>Detail Kendala</h3><p>Lengkapi masalah, deskripsi, dan foto bila ada.</p></div></div><div class="form"><div class="field"><label>Masalah utama</label><select id="draftProblem" onchange="state.draft.problem=this.value;save()"><option value="">Pilih masalah</option>${problemOptions(state.draft.type).map(p=>`<option ${state.draft.problem===p?'selected':''}>${p}</option>`).join('')}</select><div class="error" id="e-draftProblem"></div></div><div class="field"><label>Deskripsi</label><textarea id="draftDesc" placeholder="Jelaskan kendala yang ditemukan..." oninput="state.draft.description=this.value;save()">${escapeHtml(state.draft.description)}</textarea><div class="error" id="e-draftDesc"></div></div><div class="field"><label>Foto dokumentasi opsional</label><button class="btn light" onclick="uploadDraftPhoto()">${icon('upload')} Pilih foto dari galeri</button>${state.draft.photo?`<img src="${state.draft.photo}" class="photo-preview">`:''}</div><div style="display:flex;gap:10px"><button class="btn light" onclick="state.draft.step=1;save();render()">Kembali</button><button class="btn ${state.current?.role==='officer'?'blue':'green'}" onclick="submitReportFromDraft()">Kirim Laporan</button></div></div></div>`}
+
+
+/* ==== v4 map click fix: clickable ArcGIS/fallback lines + data popup ==== */
+let _SimaksesGraphicClass=null;
+function facilityPopupContent(f){
+  return `<div class="modal-card facility-pop-card"><div class="modal-head"><div><h3>${f.code}</h3><p style="margin:4px 0 0;color:#4b6475;font-weight:800">${f.name}</p></div><button class="icon-btn" onclick="closeModal()">${icon('close')}</button></div><div style="display:flex;gap:14px;align-items:center;margin:14px 0 16px"><div class="photo-ph" style="width:116px;height:92px">${f.photo?`<img src="${f.photo}">`:icon(f.type==='Ramp'?'ramp':'route','big')}</div><div class="grow"><span class="chip Baik">${f.condition}</span><p style="margin:10px 0 0;color:#334155;line-height:1.5">Detail fasilitas dari data aset. Klik tombol laporan untuk membuat laporan dari fasilitas ini.</p></div></div><div class="table-like"><div class="row"><span>Kode</span><span>${f.code}</span></div><div class="row"><span>Lokasi</span><span>${f.name}</span></div><div class="row"><span>Jenis</span><span>${f.type}</span></div><div class="row"><span>Panjang</span><span>${f.length}</span></div><div class="row"><span>Material</span><span>${f.material}</span></div><div class="row"><span>Kondisi</span><span>${f.condition}</span></div><div class="row"><span>Catatan</span><span>${f.note}</span></div><div class="row"><span>Tanggal cek</span><span>${f.checked}</span></div></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn ${state.current?.role==='officer'?'blue':'green'}" onclick="closeModal();startManualReport('${f.code}',false)">${icon('report')} Buat Laporan</button><button class="btn light" onclick="closeModal()">Tutup</button></div></div>`
+}
+function showFacilityPopup(code){
+  const f=facility(code);
+  state.selectedFacility=code; save();
+  const detail=$('facilityDetail'); if(detail) detail.innerHTML=facilityDetail(f);
+  document.querySelectorAll('.facility-line,.facility-marker').forEach(el=>el.classList.toggle('active',el.dataset.code===code));
+  if(mapView){const coords=f.finish?f.finish:f.start; try{mapView.goTo({center:coords,zoom:20},{duration:450}).catch(()=>{})}catch(e){}}
+  const m=$('modal'); if(m){m.innerHTML=facilityPopupContent(f); m.classList.add('show')}
+  if(mapLayer && _SimaksesGraphicClass){try{drawFacilityGraphics(_SimaksesGraphicClass)}catch(e){}}
+}
+function selectFacility(code){showFacilityPopup(code)}
+function getGraphicCode(graphic){
+  const a=graphic?.attributes||{};
+  return a.code || a.kode || a.Kode || a['Kode Jalur'] || a['Kode_Jalur'] || a.kode_jalur || a.Name || a.name || null;
+}
+function distanceMeters(a,b){
+  if(!a||!b)return Infinity;
+  const lat=(a[1]+b[1])/2*Math.PI/180;
+  const dx=(a[0]-b[0])*111320*Math.cos(lat);
+  const dy=(a[1]-b[1])*110540;
+  return Math.sqrt(dx*dx+dy*dy);
+}
+function pointLineDistanceMeters(p,a,b){
+  const lat=(a[1]+b[1]+p[1])/3*Math.PI/180;
+  const ax=a[0]*111320*Math.cos(lat), ay=a[1]*110540;
+  const bx=b[0]*111320*Math.cos(lat), by=b[1]*110540;
+  const px=p[0]*111320*Math.cos(lat), py=p[1]*110540;
+  const dx=bx-ax, dy=by-ay;
+  if(dx===0&&dy===0)return Math.hypot(px-ax,py-ay);
+  let t=((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy); t=Math.max(0,Math.min(1,t));
+  return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));
+}
+function closestFacilityFromMapPoint(mp){
+  if(!mp)return null;
+  const p=[mp.longitude,mp.latitude];
+  let best={code:null,d:Infinity};
+  filterFacilities().forEach(f=>{
+    const d=(f.type==='Guiding Block'&&f.finish)?pointLineDistanceMeters(p,f.start,f.finish):distanceMeters(p,f.start);
+    if(d<best.d)best={code:f.code,d};
+  });
+  return best.d<18?best.code:null;
+}
+function fallbackMap(list){
+  const allowed=new Set(list.map(f=>f.code));
+  const part=(code,html)=>allowed.has(code)?html:'';
+  return `<div class="fallback-satellite"><div class="sat-building"></div><div class="sat-trees t1"></div><div class="sat-trees t2"></div><div class="sat-trees t3"></div></div>`+
+  part('GB-001',`<div class="facility-line ${state.selectedFacility==='GB-001'?'active':''}" data-code="GB-001" style="left:18%;top:32%;width:35%;--rot:rotate(24deg);transform:var(--rot)" onclick="showFacilityPopup('GB-001')"></div>`)+
+  part('GB-002',`<div class="facility-line ${state.selectedFacility==='GB-002'?'active':''}" data-code="GB-002" style="left:46%;top:45%;width:25%;--rot:rotate(78deg);transform:var(--rot)" onclick="showFacilityPopup('GB-002')"></div>`)+
+  part('GB-003',`<div class="facility-line ${state.selectedFacility==='GB-003'?'active':''}" data-code="GB-003" style="left:58%;top:62%;width:27%;--rot:rotate(-6deg);transform:var(--rot)" onclick="showFacilityPopup('GB-003')"></div>`)+
+  part('GB-004',`<div class="facility-line ${state.selectedFacility==='GB-004'?'active':''}" data-code="GB-004" style="left:42%;top:72%;width:24%;--rot:rotate(-33deg);transform:var(--rot)" onclick="showFacilityPopup('GB-004')"></div>`)+
+  part('RP-001',`<div class="facility-marker ${state.selectedFacility==='RP-001'?'active':''}" data-code="RP-001" style="left:34%;top:56%" onclick="showFacilityPopup('RP-001')">${icon('ramp')}</div>`)+
+  `<div style="position:absolute;left:18px;bottom:18px;right:18px;border-radius:24px;background:rgba(194,242,228,.72);padding:13px;font-weight:900;color:#17313b;z-index:5;backdrop-filter:blur(16px)">Klik garis guiding block atau marker ramp untuk membuka detail data fasilitas.</div>`
+}
+function initArcGISMap(){
+  if(mapView){try{mapView.destroy()}catch(e){} mapView=null; mapLayer=null;}
+  if(typeof require==='undefined'||!$('arcgisMap'))return;
+  require(['esri/WebMap','esri/views/MapView','esri/layers/GraphicsLayer','esri/Graphic'],(WebMap,MapView,GraphicsLayer,Graphic)=>{
+    try{
+      _SimaksesGraphicClass=Graphic;
+      const webmap=new WebMap({portalItem:{id:WEBMAP_ID}});
+      mapLayer=new GraphicsLayer({title:'SiMakses clickable facility layer'});
+      webmap.add(mapLayer);
+      mapView=new MapView({container:'arcgisMap',map:webmap,center:[107.57408,-6.87268],zoom:19,ui:{components:['zoom','attribution']}});
+      mapView.when(()=>{drawFacilityGraphics(Graphic); bindMapClicks();}).catch(()=>{});
+    }catch(e){console.log(e)}
+  })
+}
+function drawFacilityGraphics(Graphic){
+  if(!mapLayer)return; mapLayer.removeAll();
+  filterFacilities().forEach(f=>{
+    if(f.type==='Guiding Block'&&f.finish){
+      mapLayer.add(new Graphic({geometry:{type:'polyline',paths:[[f.start,f.finish]],spatialReference:{wkid:4326}},attributes:{code:f.code,name:f.name,hit:true},symbol:{type:'simple-line',color:[255,255,255,0.02],width:30,cap:'round'}}));
+      mapLayer.add(new Graphic({geometry:{type:'polyline',paths:[[f.start,f.finish]],spatialReference:{wkid:4326}},attributes:{code:f.code,name:f.name},symbol:{type:'simple-line',color:f.code===state.selectedFacility?[33,120,255,.98]:[32,184,102,.90],width:f.code===state.selectedFacility?10:7,cap:'round',join:'round'}}));
+    }else{
+      mapLayer.add(new Graphic({geometry:{type:'point',longitude:f.start[0],latitude:f.start[1]},attributes:{code:f.code,name:f.name},symbol:{type:'simple-marker',style:'circle',size:f.code===state.selectedFacility?22:17,color:[246,195,67,.95],outline:{color:f.code===state.selectedFacility?[33,120,255,1]:[255,255,255,1],width:4}}}));
+    }
+  });
+}
+function bindMapClicks(){
+  if(!mapView||mapView._simaksesBound)return; mapView._simaksesBound=true;
+  mapView.on('click',ev=>{
+    mapView.hitTest(ev).then(res=>{
+      let code=null;
+      for(const r of res.results){
+        const c=getGraphicCode(r.graphic);
+        if(c && facilities.some(f=>f.code===c)){code=c;break;}
+      }
+      if(!code)code=closestFacilityFromMapPoint(ev.mapPoint);
+      if(code)showFacilityPopup(code);
+    }).catch(()=>{const code=closestFacilityFromMapPoint(ev.mapPoint);if(code)showFacilityPopup(code)});
+  });
+  mapView.on('pointer-move',ev=>{
+    const p=mapView.toMap({x:ev.x,y:ev.y});
+    const code=closestFacilityFromMapPoint(p);
+    mapView.container.style.cursor=code?'pointer':'default';
+  });
+}
+
+
+/* ==== Stable spreadsheet + upload + success fixes v5 ==== */
+const SPREADSHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyY4Qs-WUmYSciLppdWYHCyDuTKWQIwNHLp9jAycL5SQi8V8c7vf-FKBggwJmw-j6CP/exec';
+function save(){
+  try{
+    localStorage.setItem('simaksesFreshV6Scoped', JSON.stringify(state));
+  }catch(err){
+    console.warn('Gagal menyimpan state lokal:', err);
+    try{ toast('Penyimpanan lokal penuh. Foto akan dikompres atau abaikan foto besar.'); }catch(e){}
+  }
+}
+function spreadsheetPhotoValue(photo){
+  return photo ? 'Ada foto (tersimpan di prototype/browser)' : '';
+}
+function sendToSpreadsheet(payload){
+  if(!SPREADSHEET_WEB_APP_URL) return false;
+  const body = JSON.stringify(payload || {});
+  try{
+    const blob = new Blob([body], {type:'text/plain;charset=utf-8'});
+    if(navigator.sendBeacon && navigator.sendBeacon(SPREADSHEET_WEB_APP_URL, blob)){
+      console.log('Spreadsheet beacon queued:', payload);
+      return true;
+    }
+  }catch(e){ console.warn('sendBeacon gagal, pakai fetch:', e); }
+  try{
+    fetch(SPREADSHEET_WEB_APP_URL, {
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body
+    }).catch(err=>console.warn('Fetch spreadsheet gagal:', err));
+    console.log('Spreadsheet fetch queued:', payload);
+    return true;
+  }catch(err){
+    console.warn('Gagal queue spreadsheet:', err);
+    return false;
+  }
+}
+function reportSpreadsheetPayload(r){
+  const f = facility(r.facilityCode || 'GB-001');
+  return {
+    action:'createReport',
+    reportId:r.id,
+    createdByRole:r.roleSource || (currentUser().role === 'officer' ? 'Petugas' : 'Pengguna'),
+    reporterName:r.reporterName || currentUser().name,
+    reporterContact:r.reporterContact || currentUser().email || currentUser().phone || '',
+    facilityCode:r.facilityCode || '',
+    facilityType:r.type || f.type || '',
+    location:f.name || '',
+    length:f.length || '',
+    material:f.material || '',
+    condition:f.condition || '',
+    problem:r.problem || '',
+    description:r.description || '',
+    status:r.status || 'Masuk',
+    source:r.source || 'Manual',
+    reportPhoto:spreadsheetPhotoValue(r.photo),
+    repairPhoto:spreadsheetPhotoValue(r.repairPhoto)
+  };
+}
+function syncReportToSheet(r){
+  if(!r) return false;
+  r.syncedToSheet = true;
+  save();
+  return sendToSpreadsheet(reportSpreadsheetPayload(r));
+}
+function syncStatusToSheet(r, oldStatus){
+  if(!r) return false;
+  if(!r.syncedToSheet) syncReportToSheet(r);
+  return sendToSpreadsheet({
+    action:'updateStatus',
+    reportId:r.id,
+    newStatus:r.status,
+    officerName:currentUser().name,
+    note:`${oldStatus || ''} -> ${r.status || ''}`,
+    repairPhoto:spreadsheetPhotoValue(r.repairPhoto)
+  });
+}
+function compressImageDataUrl(file, cb){
+  const reader = new FileReader();
+  reader.onload = () => {
+    const raw = reader.result;
+    const img = new Image();
+    img.onload = () => {
+      try{
+        const max = 1100;
+        let {width:w, height:h} = img;
+        const scale = Math.min(1, max / Math.max(w, h));
+        w = Math.round(w * scale); h = Math.round(h * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img,0,0,w,h);
+        cb(canvas.toDataURL('image/jpeg', .76));
+      }catch(e){
+        console.warn('Kompresi foto gagal, pakai file asli:', e);
+        cb(raw);
+      }
+    };
+    img.onerror = () => cb(raw);
+    img.src = raw;
+  };
+  reader.readAsDataURL(file);
+}
+function pickImage(cb){
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.style.position='fixed';
+  inp.style.left='-9999px';
+  document.body.appendChild(inp);
+  inp.onchange = () => {
+    const file = inp.files && inp.files[0];
+    if(!file){ inp.remove(); return; }
+    compressImageDataUrl(file, (src)=>{
+      try{ cb(src); } finally { inp.remove(); }
+    });
+  };
+  inp.click();
+}
+function uploadDraftPhoto(){
+  pickImage(src=>{
+    if(!state.draft) state.draft={mode:'manual',facilityCode:'',type:'',problem:'',description:'',photo:'',step:1};
+    state.draft.photo=src;
+    save();
+    toast('Foto dokumentasi berhasil ditambahkan');
+    render();
+  });
+}
+function uploadRepairPhoto(id){
+  pickImage(src=>{
+    const r=state.reports.find(x=>x.id===id);
+    if(!r) return;
+    r.repairPhoto=src;
+    save();
+    toast('Foto bukti berhasil ditambahkan');
+    renderReportDetail();
+  });
+}
+function uploadProfilePhoto(){
+  pickImage(src=>{
+    const u=currentUser();
+    u.photo=src;
+    if(u.role==='officer') state.users.officer=u; else state.users.user=u;
+    state.current=u;
+    save();
+    toast('Foto profil berhasil diganti');
+    renderProfile();
+  });
+}
+function deleteProfilePhoto(){
+  const u=currentUser();
+  u.photo='';
+  if(u.role==='officer') state.users.officer=u; else state.users.user=u;
+  state.current=u;
+  save();
+  toast('Foto profil berhasil dihapus');
+  renderProfile();
+}
+function submitReportFromDraft(){
+  clearErrs();
+  if(!state.draft){ toast('Form laporan belum tersedia'); return; }
+  if(!state.draft.facilityCode){ setErr('draftFacility','Pilih fasilitas'); return; }
+  if(!state.draft.description || !state.draft.description.trim()){
+    setErr('draftDesc','Deskripsi wajib diisi');
+    toast('Deskripsi laporan wajib diisi');
+    return;
+  }
+  if(state.draft.mode !== 'qr' && !state.draft.problem){
+    setErr('draftProblem','Pilih masalah utama');
+    toast('Pilih masalah utama terlebih dahulu');
+    return;
+  }
+  const f=facility(state.draft.facilityCode);
+  const id=`LAP-${f.code}-${String(Date.now()).slice(-4)}`;
+  const u=currentUser();
+  const r={
+    id,
+    userId:u.role==='user'?u.id:'petugas',
+    reporterName:u.name,
+    reporterContact:u.email || u.phone || '',
+    roleSource:u.role==='officer'?'Petugas':'Pengguna',
+    facilityCode:f.code,
+    type:f.type,
+    problem:state.draft.problem || 'Kendala hasil scan QR',
+    description:state.draft.description.trim(),
+    status:'Masuk',
+    createdAt:nowStr(),
+    photo:state.draft.photo || '',
+    repairPhoto:'',
+    source:state.draft.mode==='qr'?'Scan QR':'Manual',
+    syncedToSheet:false
+  };
+  state.reports.push(r);
+  state.detailReportId=id;
+  addNotif('officer',null,'Laporan baru masuk',`${r.problem} pada ${r.facilityCode} dikirim oleh ${r.reporterName}.`,'report');
+  if(u.role==='user') addNotif('user',u.id,'Laporan berhasil dikirim',`Laporan ${r.id} sudah masuk ke sistem dan menunggu verifikasi.`,'status');
+  state.draft=null;
+  save();
+  syncReportToSheet(r);
+  go('reportSuccess',{replace:true});
+}
+function renderReportSuccess(){
+  const r=state.reports.find(x=>x.id===state.detailReportId)||state.reports.at(-1);
+  const isOfficer=currentUser().role==='officer';
+  const f=facility(r.facilityCode);
+  const body=`<div class="content-card"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="stat-icon" style="background:linear-gradient(135deg,var(--green),var(--green2))">${icon('check')}</div><div><h3 style="font-size:34px;letter-spacing:-.06em;margin:0">Laporan berhasil terkirim</h3><p style="color:#334155;margin:6px 0 0">Nomor laporan <b>${r.id}</b> sudah masuk sistem dan dikirim ke spreadsheet.</p></div></div><div class="table-like" style="margin-top:18px"><div class="row"><span>Fasilitas</span><span>${r.facilityCode} — ${f.name}</span></div><div class="row"><span>Masalah</span><span>${r.problem}</span></div><div class="row"><span>Status</span><span><span class="chip Masuk">${r.status}</span></span></div><div class="row"><span>Sumber</span><span>${r.source}</span></div></div>${r.photo?`<h4>Foto dokumentasi</h4><img src="${r.photo}" class="photo-preview">`:''}<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn light" onclick="go('${isOfficer?'homeOfficer':'homeUser'}')">Beranda</button><button class="btn ${isOfficer?'blue':'green'}" onclick="go('${isOfficer?'reportsOfficer':'userReports'}')">Lihat Laporan</button><button class="btn ghost" onclick="state.detailReportId='${r.id}';save();go('reportDetail')">Buka Detail</button></div></div>`;
+  $('app').innerHTML=shell(isOfficer?'reportsOfficer':'userReports','Laporan Terkirim','Laporan sudah tersimpan dan dapat dipantau.',body);
+}
+function saveReportStatus(id){
+  const r=state.reports.find(x=>x.id===id);
+  if(!r){toast('Laporan tidak ditemukan');return;}
+  const old=r.status;
+  const newStatus=$('reportStatus')?.value || old;
+  r.status=newStatus;
+  save();
+  if(old!==newStatus){
+    addNotif('user',r.userId,'Status laporan diperbarui',`Laporan ${r.id} berubah dari ${old} menjadi ${newStatus}.`,'status');
+    syncStatusToSheet(r, old);
+  }
+  toast('Status laporan berhasil diperbarui');
+  renderReportDetail();
+}
+function renderProfile(){
+  const u=currentUser(),off=u.role==='officer';
+  const body=`<div class="auth-card glass" style="grid-template-columns:.75fr 1.25fr"><div class="auth-visual"><div class="role-illustration" style="overflow:hidden">${u.photo?`<img src="${u.photo}" style="width:100%;height:100%;object-fit:cover">`:roleSvg(u.role)}</div><div class="grid" style="gap:10px"><button class="btn light block" onclick="uploadProfilePhoto()">${icon('upload')} Ganti Foto</button>${u.photo?`<button class="btn ghost block" onclick="deleteProfilePhoto()">${icon('trash')} Hapus Foto</button>`:''}</div><h2>${u.name}</h2><p>${off?u.position:'Pengguna Umum'}</p></div><div class="form-card"><div class="form-title"><h2>Profil Saya</h2><p>Data dari daftar/masuk otomatis tampil di sini.</p></div><div class="form"><div class="field"><label>Nama</label><input id="pfName" value="${escapeHtml(u.name)}"></div>${off?`<div class="field"><label>NIP</label><input id="pfNip" value="${escapeHtml(u.nip||'')}"></div><div class="grid cols-2"><div class="field"><label>Instansi</label><select id="pfAgency"><option ${u.agency==='Dinas Pekerjaan Umum'?'selected':''}>Dinas Pekerjaan Umum</option><option ${u.agency==='Dinas Bina Marga'?'selected':''}>Dinas Bina Marga</option></select></div><div class="field"><label>Jabatan</label><select id="pfPosition"><option ${u.position==='Administrator'?'selected':''}>Administrator</option><option ${u.position==='Petugas Monitoring'?'selected':''}>Petugas Monitoring</option></select></div></div>`:`<div class="field"><label>No HP</label><input id="pfPhone" value="${escapeHtml(u.phone||'')}"></div>`}<div class="field"><label>Email</label><input id="pfEmail" value="${escapeHtml(u.email||'')}"></div><div class="grid cols-2"><div class="field"><label>Password baru</label><div class="pass-wrap"><input id="pfPass" type="password" placeholder="Opsional"><button class="eye" type="button" onclick="togglePass('pfPass',this)">${icon('eye')}</button></div></div><div class="field"><label>Konfirmasi password</label><div class="pass-wrap"><input id="pfPass2" type="password" placeholder="Opsional"><button class="eye" type="button" onclick="togglePass('pfPass2',this)">${icon('eye')}</button></div></div></div><button class="btn ${off?'blue':'green'} block" onclick="saveProfile()">Simpan Perubahan</button></div></div></div>`;
+  $('app').innerHTML=shell('settings','Profil Saya','Edit data akun dan foto profil.',body);
+}
+
+
+
+/* ==== v6 report ownership, delete report, and spreadsheet reliability fixes ==== */
+const SYNC_QUEUE_KEY = 'simaksesSpreadsheetQueueV6';
+function slugId(v){return String(v||'pengguna').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'pengguna'}
+function isMyReport(r){
+  const u=currentUser();
+  if(!u || !r) return false;
+  if(u.role==='officer') return true;
+  return String(r.userId||'') === String(u.id||'');
+}
+function myReports(){
+  const u=currentUser();
+  if(!u || u.role!=='user') return [];
+  return state.reports.filter(r=>String(r.userId||'')===String(u.id||''));
+}
+function facilityReports(){
+  return state.reports.slice();
+}
+function queueSpreadsheetPayload(payload){
+  try{
+    const q=JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY)||'[]');
+    q.push({...payload,_queuedAt:new Date().toISOString()});
+    localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(q).slice(0,300000));
+  }catch(e){console.warn('Gagal simpan queue spreadsheet',e)}
+}
+function sendToSpreadsheet(payload){
+  if(!SPREADSHEET_WEB_APP_URL) return false;
+  const fullPayload={...payload,_sentAt:new Date().toISOString(),_source:'SiMakses HTML'};
+  const body=JSON.stringify(fullPayload);
+  queueSpreadsheetPayload(fullPayload);
+  try{
+    fetch(SPREADSHEET_WEB_APP_URL+'?t='+Date.now(),{
+      method:'POST',
+      mode:'no-cors',
+      cache:'no-store',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body
+    }).then(()=>console.log('Spreadsheet request queued',fullPayload)).catch(err=>console.warn('Spreadsheet fetch gagal',err));
+    return true;
+  }catch(err){
+    console.warn('Gagal kirim spreadsheet',err);
+    return false;
+  }
+}
+function syncPendingSpreadsheet(){
+  let q=[];
+  try{q=JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY)||'[]')}catch(e){}
+  if(!q.length){toast('Tidak ada antrean spreadsheet');return}
+  q.forEach((payload,i)=>{
+    setTimeout(()=>{
+      try{fetch(SPREADSHEET_WEB_APP_URL+'?retry='+Date.now()+'-'+i,{method:'POST',mode:'no-cors',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})}catch(e){}
+    },i*250)
+  });
+  toast(`${q.length} data dicoba kirim ulang ke spreadsheet`);
+}
+function submitAuth(role,type){
+  clearErrs();
+  let ok=true, off=role==='officer', reg=type==='register';
+  if(reg){
+    ['name','email','password','confirm'].forEach(id=>{if(!val(id)){setErr(id,'Wajib diisi');ok=false}});
+    if(val('password')!==val('confirm')){setErr('confirm','Password belum sama');ok=false}
+    if(off){['nip','agency','position'].forEach(id=>{if(!val(id)){setErr(id,'Wajib diisi');ok=false}})}
+    else {if(!val('phone')){setErr('phone','Wajib diisi');ok=false}}
+    if(!ok)return;
+    if(off){
+      state.users.officer={...state.users.officer,id:'officer-'+slugId(val('nip')||val('email')),name:val('name'),nip:val('nip'),email:val('email'),username:val('email'),agency:val('agency'),position:val('position'),role:'officer'};
+    }else{
+      state.users.user={...state.users.user,id:'user-'+slugId(val('email')||val('phone')||val('name')),name:val('name'),email:val('email'),phone:val('phone'),role:'user'};
+    }
+  }else{
+    if(off){
+      ['nip','username','password'].forEach(id=>{if(!val(id)){setErr(id,'Wajib diisi');ok=false}});
+      if(!ok)return;
+      state.users.officer={...state.users.officer,id:'officer-'+slugId(val('nip')||val('username')),nip:val('nip'),username:val('username'),name:val('username')||state.users.officer.name,role:'officer'};
+    }else{
+      ['login','password'].forEach(id=>{if(!val(id)){setErr(id,'Wajib diisi');ok=false}});
+      if(!ok)return;
+      let login=val('login');
+      const display=login.includes('@')?login.split('@')[0]:'Pengguna '+login.slice(-4);
+      state.users.user={...state.users.user,id:'user-'+slugId(login),email:login.includes('@')?login:state.users.user.email,phone:login.includes('@')?state.users.user.phone:login,name:display,role:'user'};
+    }
+  }
+  state.current=role==='officer'?state.users.officer:state.users.user;
+  state.reportTab='Semua';
+  save();
+  go(role==='officer'?'homeOfficer':'homeUser',{replace:true});
+}
+function userReportCard(r){
+  const f=facility(r.facilityCode);
+  return `<div class="item clickable report-card-rich" onclick="state.detailReportId='${r.id}';save();go('reportDetail')">
+    <div class="thumb">${r.photo?`<img src="${r.photo}">`:icon(r.type==='Ramp'?'ramp':'route')}</div>
+    <div class="grow"><h4>${r.problem}</h4><p>${r.id} • ${r.facilityCode} — ${f.name}</p><p>${r.createdAt} • ${r.source||'Manual'}</p></div>
+    <div style="display:grid;gap:8px;justify-items:end"><span class="chip ${statusClass(r.status)}">${r.status}</span><button class="small-btn danger" onclick="event.stopPropagation();confirmDeleteReport('${r.id}')">Hapus</button></div>
+  </div>`;
+}
+function officerReportCard(r){
+  const f=facility(r.facilityCode);
+  return `<div class="item clickable report-card-rich" onclick="state.detailReportId='${r.id}';save();go('reportDetail')">
+    <div class="thumb">${r.photo?`<img src="${r.photo}">`:icon(r.type==='Ramp'?'ramp':'route')}</div>
+    <div class="grow"><h4>${r.problem}</h4><p>${r.id} • ${r.facilityCode} — ${f.name}</p><p>Pelapor: ${r.reporterName||'-'} • ${r.createdAt}</p></div>
+    <div style="display:grid;gap:8px;justify-items:end"><span class="chip ${statusClass(r.status)}">${r.status}</span><button class="small-btn danger" onclick="event.stopPropagation();confirmDeleteReport('${r.id}')">Hapus</button></div>
+  </div>`;
+}
+function reportItem(r){
+  return (currentUser().role==='officer'?officerReportCard(r):userReportCard(r));
+}
+function reportStatusSummary(list){
+  const tabs=['Masuk','Ditinjau','Dalam Perbaikan','Selesai'];
+  return `<div class="grid cols-4" style="margin-bottom:14px">${tabs.map(t=>`<div class="status-mini ${statusClass(t)}"><b>${list.filter(r=>r.status===t).length}</b><span>${t}</span></div>`).join('')}</div>`
+}
+function renderHomeUser(){
+  const mine=myReports();
+  const html=`<section class="grid"><div class="stat-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${statCard('Fasilitas Terpantau',facilities.length,'Data fasilitas aktif','map','#c2f2e4','facilities')} ${statCard('Guiding Block',facilities.filter(f=>f.type==='Guiding Block').length,'Jalur pemandu tersedia','route','#35c8b4','gb')} ${statCard('Ramp',facilities.filter(f=>f.type==='Ramp').length,'Akses ramp terdata','ramp','#edf7be','ramp')}</div><div class="grid cols-2"><div class="content-card"><div class="section-title"><div><h3>Fasilitas Terpantau</h3><p>Data fasilitas aktif yang tersedia di sistem.</p></div></div><div class="list">${facilities.map(facilityItem).join('')}</div></div><div class="content-card"><div class="section-title"><div><h3>Laporan Saya</h3><p>Hanya laporan yang dibuat oleh akun <b>${escapeHtml(currentUser().name)}</b>.</p></div><button class="pill" onclick="go('userReports')">Lihat laporan</button></div>${mine.length?reportStatusSummary(mine):''}<div class="list">${mine.length?mine.slice().reverse().slice(0,4).map(userReportCard).join(''):'<div class="empty">Belum ada laporan dari akun ini. Laporan pengguna lain tidak ditampilkan di sini.</div>'}</div></div></div></section>`;
+  $('app').innerHTML=shell('homeUser','Beranda Pengguna',`Hai, ${currentUser().name}. Temukan fasilitas dan pantau laporanmu.`,html)
+}
+function renderUserReports(){
+  const tabs=['Semua','Masuk','Ditinjau','Dalam Perbaikan','Selesai'];
+  const mine=myReports();
+  const list=mine.filter(r=>state.reportTab==='Semua'||r.status===state.reportTab);
+  $('app').innerHTML=shell('userReports','Laporan Saya',`Hanya menampilkan laporan milik ${currentUser().name}.`,
+  `<div class="content-card"><div class="section-title"><div><h3>Ruang Laporan Saya</h3><p>Laporan dari akun lain disembunyikan agar riwayatmu tetap bersih.</p></div><button class="btn green" onclick="startManualReport(null,false)">${icon('report')} Buat Laporan</button></div>${mine.length?reportStatusSummary(mine):''}<div class="tabs">${tabs.map(t=>`<button class="tab ${state.reportTab===t?'active':''}" onclick="state.reportTab='${t}';save();renderUserReports()">${t} <b>${t==='Semua'?mine.length:mine.filter(r=>r.status===t).length}</b></button>`).join('')}</div><div class="list">${list.length?list.slice().reverse().map(userReportCard).join(''):'<div class="empty">Tidak ada laporan milik akun ini pada status tersebut.</div>'}</div>${mine.length?`<button class="btn ghost block" style="margin-top:14px" onclick="confirmClearMyReports()">${icon('trash')} Hapus Semua Laporan Saya</button>`:''}</div>`)
+}
+function renderOfficerReports(){
+  const tabs=['Semua','Masuk','Ditinjau','Dalam Perbaikan','Selesai'];
+  const list=state.reports.filter(r=>state.reportTab==='Semua'||r.status===state.reportTab);
+  $('app').innerHTML=shell('reportsOfficer','Daftar Laporan','Kelola status laporan, bukti tindak lanjut, dan hapus data uji bila perlu.',
+  `<div class="content-card"><div class="section-title"><div><h3>Semua Laporan Masuk</h3><p>Petugas dapat melihat seluruh laporan dari semua pengguna.</p></div><button class="btn blue" onclick="syncPendingSpreadsheet()">Kirim Ulang Spreadsheet</button></div>${reportStatusSummary(state.reports)}<div class="tabs">${tabs.map(t=>`<button class="tab ${state.reportTab===t?'active':''}" onclick="state.reportTab='${t}';save();renderOfficerReports()">${t} <b>${t==='Semua'?state.reports.length:state.reports.filter(r=>r.status===t).length}</b></button>`).join('')}</div><div class="list">${list.length?list.slice().reverse().map(officerReportCard).join(''):'<div class="empty">Tidak ada laporan pada status ini.</div>'}</div></div>`)
+}
+function renderReportDetail(){
+  const r=state.reports.find(x=>x.id===state.detailReportId);
+  const officer=currentUser().role==='officer';
+  if(!r || (!officer && !isMyReport(r))){
+    $('app').innerHTML=shell(officer?'reportsOfficer':'userReports','Detail Laporan','Data laporan tidak tersedia untuk akun ini.',`<div class="content-card"><div class="empty">Laporan tidak ditemukan atau bukan milik akun yang sedang login.</div><button class="btn ${officer?'blue':'green'}" onclick="go('${officer?'reportsOfficer':'userReports'}')">Kembali ke laporan</button></div>`);
+    return;
+  }
+  const f=facility(r.facilityCode);
+  const body=`<section class="report-layout"><div class="content-card"><div class="status-banner" style="--status:${statusColor(r.status)}"><span class="chip ${statusClass(r.status)}">${r.status}</span><h3 style="font-size:28px;letter-spacing:-.05em;margin:10px 0 4px">${r.problem}</h3><p style="margin:0;color:#5d6b7e">${r.id} • ${r.createdAt}</p></div><div style="margin-top:16px">${facilityDetailReadOnly(f)}</div>${r.photo?`<h4>Foto laporan</h4><img src="${r.photo}" class="photo-preview">`:''}<button class="btn ghost block" style="margin-top:14px" onclick="confirmDeleteReport('${r.id}')">${icon('trash')} Hapus Laporan</button></div><div class="content-card"><div class="section-title"><div><h3>Detail Tindak Lanjut</h3><p>${officer?'Ubah status dan unggah bukti perbaikan.':'Status mengikuti pembaruan petugas.'}</p></div></div><div class="table-like"><div class="row"><span>Pelapor</span><span>${r.reporterName}</span></div><div class="row"><span>Sumber</span><span>${r.roleSource}</span></div><div class="row"><span>Deskripsi</span><span>${r.description}</span></div><div class="row"><span>Sinkron Spreadsheet</span><span>${r.syncedToSheet?'Dikirim/diantrekan':'Belum dikirim'}</span></div></div>${officer?`<div class="form" style="margin-top:16px"><div class="field"><label>Status saat ini</label><select id="reportStatus"><option ${r.status==='Masuk'?'selected':''}>Masuk</option><option ${r.status==='Ditinjau'?'selected':''}>Ditinjau</option><option ${r.status==='Dalam Perbaikan'?'selected':''}>Dalam Perbaikan</option><option ${r.status==='Selesai'?'selected':''}>Selesai</option></select></div><div class="field"><label>Foto bukti perbaikan</label><button class="btn light" onclick="uploadRepairPhoto('${r.id}')">${icon('upload')} Tambah foto dari galeri</button>${r.repairPhoto?`<img src="${r.repairPhoto}" class="photo-preview">`:''}</div><button class="btn blue block" onclick="saveReportStatus('${r.id}')">Simpan Perubahan</button></div>`:`${r.repairPhoto?`<h4>Bukti perbaikan</h4><img src="${r.repairPhoto}" class="photo-preview">`:''}`}</div></section>`;
+  $('app').innerHTML=shell(officer?'reportsOfficer':'userReports','Detail Laporan',r.id,body)
+}
+function confirmDeleteReport(id){
+  const r=state.reports.find(x=>x.id===id); if(!r)return;
+  const officer=currentUser().role==='officer';
+  if(!officer && !isMyReport(r)){toast('Laporan ini bukan milik akunmu');return;}
+  modal(`<div class="modal-head"><h3>Hapus laporan?</h3><button class="icon-btn" onclick="closeModal()">${icon('close')}</button></div><p style="color:#334155;line-height:1.55">Laporan <b>${r.id}</b> akan dihapus dari prototype/browser ini. Data yang sudah sempat masuk spreadsheet tidak otomatis terhapus kecuali Apps Script dibuatkan aksi hapus.</p><div style="display:flex;gap:10px"><button class="btn light block" onclick="closeModal()">Batal</button><button class="btn red block" onclick="deleteReport('${id}')">Ya, hapus</button></div>`)
+}
+function deleteReport(id){
+  const r=state.reports.find(x=>x.id===id); if(!r){closeModal();return;}
+  if(currentUser().role!=='officer' && !isMyReport(r)){toast('Tidak bisa menghapus laporan pengguna lain');closeModal();return;}
+  state.reports=state.reports.filter(x=>x.id!==id);
+  state.notifications=state.notifications.filter(n=>!String(n.body||'').includes(id));
+  state.detailReportId=null;
+  save();
+  closeModal();
+  toast('Laporan berhasil dihapus dari tampilan web');
+  go(currentUser().role==='officer'?'reportsOfficer':'userReports',{replace:true});
+}
+function confirmClearMyReports(){
+  const mine=myReports();
+  if(!mine.length){toast('Tidak ada laporan milikmu');return;}
+  modal(`<div class="modal-head"><h3>Hapus semua laporan saya?</h3><button class="icon-btn" onclick="closeModal()">${icon('close')}</button></div><p style="color:#334155;line-height:1.55">Sebanyak <b>${mine.length}</b> laporan milik akun ${escapeHtml(currentUser().name)} akan dihapus dari prototype/browser ini.</p><div style="display:flex;gap:10px"><button class="btn light block" onclick="closeModal()">Batal</button><button class="btn red block" onclick="clearMyReports()">Hapus semua</button></div>`)
+}
+function clearMyReports(){
+  const ids=new Set(myReports().map(r=>r.id));
+  state.reports=state.reports.filter(r=>!ids.has(r.id));
+  state.notifications=state.notifications.filter(n=>![...ids].some(id=>String(n.body||'').includes(id)));
+  state.detailReportId=null;
+  closeModal(); save(); toast('Semua laporan milik akun ini sudah dihapus'); renderUserReports();
+}
+function submitReportFromDraft(){
+  clearErrs();
+  if(!state.draft){ toast('Form laporan belum tersedia'); return; }
+  if(!state.draft.facilityCode){ setErr('draftFacility','Pilih fasilitas'); return; }
+  if(!state.draft.description || !state.draft.description.trim()){
+    setErr('draftDesc','Deskripsi wajib diisi'); toast('Deskripsi laporan wajib diisi'); return;
+  }
+  if(state.draft.mode !== 'qr' && !state.draft.problem){ setErr('draftProblem','Pilih masalah utama'); toast('Pilih masalah utama terlebih dahulu'); return; }
+  const f=facility(state.draft.facilityCode); const id=`LAP-${f.code}-${String(Date.now()).slice(-4)}`; const u=currentUser();
+  const r={id,userId:u.role==='user'?u.id:'petugas-'+slugId(u.name),reporterName:u.name,reporterContact:u.email || u.phone || '',roleSource:u.role==='officer'?'Petugas':'Pengguna',facilityCode:f.code,type:f.type,problem:state.draft.problem || 'Kendala hasil scan QR',description:state.draft.description.trim(),status:'Masuk',createdAt:nowStr(),photo:state.draft.photo || '',repairPhoto:'',source:state.draft.mode==='qr'?'Scan QR':'Manual',syncedToSheet:false};
+  state.reports.push(r); state.detailReportId=id;
+  addNotif('officer',null,'Laporan baru masuk',`${r.problem} pada ${r.facilityCode} dikirim oleh ${r.reporterName}.`,'report');
+  if(u.role==='user') addNotif('user',u.id,'Laporan berhasil dikirim',`Laporan ${r.id} sudah masuk ke sistem dan menunggu verifikasi.`,'status');
+  state.draft=null; save(); syncReportToSheet(r); go('reportSuccess',{replace:true});
+}
+function saveReportStatus(id){
+  const r=state.reports.find(x=>x.id===id); if(!r){toast('Laporan tidak ditemukan');return;}
+  const old=r.status; const newStatus=$('reportStatus')?.value || old; r.status=newStatus; save();
+  if(old!==newStatus){addNotif('user',r.userId,'Status laporan diperbarui',`Laporan ${r.id} berubah dari ${old} menjadi ${newStatus}.`,'status');syncStatusToSheet(r, old);}
+  toast('Status laporan berhasil diperbarui'); renderReportDetail();
+}
+function renderReportSuccess(){
+  const r=state.reports.find(x=>x.id===state.detailReportId)||state.reports.at(-1); const isOfficer=currentUser().role==='officer'; const f=facility(r.facilityCode);
+  const body=`<div class="content-card"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="stat-icon" style="background:linear-gradient(135deg,var(--green),var(--green2))">${icon('check')}</div><div><h3 style="font-size:34px;letter-spacing:-.06em;margin:0">Laporan berhasil terkirim</h3><p style="color:#334155;margin:6px 0 0">Nomor laporan <b>${r.id}</b> sudah masuk sistem. Pengiriman ke spreadsheet sedang diproses di background.</p></div></div><div class="table-like" style="margin-top:18px"><div class="row"><span>Fasilitas</span><span>${r.facilityCode} — ${f.name}</span></div><div class="row"><span>Masalah</span><span>${r.problem}</span></div><div class="row"><span>Status</span><span><span class="chip Masuk">${r.status}</span></span></div><div class="row"><span>Sumber</span><span>${r.source}</span></div><div class="row"><span>Spreadsheet</span><span>Dikirim otomatis. Kalau belum muncul, cek deployment Apps Script dan coba tombol Kirim Ulang Spreadsheet di halaman petugas.</span></div></div>${r.photo?`<h4>Foto dokumentasi</h4><img src="${r.photo}" class="photo-preview">`:''}<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn light" onclick="go('${isOfficer?'homeOfficer':'homeUser'}')">Beranda</button><button class="btn ${isOfficer?'blue':'green'}" onclick="go('${isOfficer?'reportsOfficer':'userReports'}')">Lihat Laporan</button><button class="btn ghost" onclick="state.detailReportId='${r.id}';save();go('reportDetail')">Buka Detail</button></div></div>`;
+  $('app').innerHTML=shell(isOfficer?'reportsOfficer':'userReports','Laporan Terkirim','Laporan sudah tersimpan dan dapat dipantau.',body)
+}
+function renderProfile(){
+  const u=currentUser(),off=u.role==='officer';
+  const body=`<div class="auth-card glass" style="grid-template-columns:.75fr 1.25fr"><div class="auth-visual"><div class="role-illustration" style="overflow:hidden">${u.photo?`<img src="${u.photo}" style="width:100%;height:100%;object-fit:cover">`:roleSvg(u.role)}</div><div class="grid" style="gap:10px"><button class="btn light block" onclick="uploadProfilePhoto()">${icon('upload')} Ganti Foto</button>${u.photo?`<button class="btn ghost block" onclick="deleteProfilePhoto()">${icon('trash')} Hapus Foto</button>`:''}</div><h2>${u.name}</h2><p>${off?u.position:'Pengguna Umum'}</p></div><div class="form-card"><div class="form-title"><h2>Profil Saya</h2><p>Data dari daftar/masuk otomatis tampil di sini.</p></div><div class="form"><div class="field"><label>Nama</label><input id="pfName" value="${escapeHtml(u.name)}"></div>${off?`<div class="field"><label>NIP</label><input id="pfNip" value="${escapeHtml(u.nip||'')}"></div><div class="grid cols-2"><div class="field"><label>Instansi</label><select id="pfAgency"><option ${u.agency==='Dinas Pekerjaan Umum'?'selected':''}>Dinas Pekerjaan Umum</option><option ${u.agency==='Dinas Bina Marga'?'selected':''}>Dinas Bina Marga</option></select></div><div class="field"><label>Jabatan</label><select id="pfPosition"><option ${u.position==='Administrator'?'selected':''}>Administrator</option><option ${u.position==='Petugas Monitoring'?'selected':''}>Petugas Monitoring</option></select></div></div>`:`<div class="field"><label>No HP</label><input id="pfPhone" value="${escapeHtml(u.phone||'')}"></div>`}<div class="field"><label>Email</label><input id="pfEmail" value="${escapeHtml(u.email||'')}"></div><div class="grid cols-2"><div class="field"><label>Password baru</label><div class="pass-wrap"><input id="pfPass" type="password" placeholder="Opsional"><button class="eye" type="button" onclick="togglePass('pfPass',this)">${icon('eye')}</button></div></div><div class="field"><label>Konfirmasi password</label><div class="pass-wrap"><input id="pfPass2" type="password" placeholder="Opsional"><button class="eye" type="button" onclick="togglePass('pfPass2',this)">${icon('eye')}</button></div></div></div><button class="btn ${off?'blue':'green'} block" onclick="saveProfile()">Simpan Perubahan</button></div></div></div>`;
+  $('app').innerHTML=shell('settings','Profil Saya','Edit data akun dan foto profil.',body)
+}
+
+
+/* ==== v5 UI color balance + landing cleanup + QR permission popup fix ==== */
+(function applyV5Polish(){
+  const css = `
+  /* v5: balanced color, no over-saturated full green, but also not plain white */
+  body::before{background:
+    radial-gradient(circle at 12% 12%,rgba(37,197,233,.34),transparent 25%),
+    radial-gradient(circle at 86% 10%,rgba(164,207,74,.42),transparent 26%),
+    radial-gradient(circle at 22% 88%,rgba(53,200,180,.30),transparent 32%),
+    linear-gradient(135deg,#d9f8ef 0%,#f8fff7 36%,#e8f6ff 68%,#eef8d4 100%) !important;}
+  body::after{background:
+    radial-gradient(ellipse at 30% 16%,rgba(255,255,255,.58),transparent 32%),
+    radial-gradient(ellipse at 70% 26%,rgba(237,247,190,.48),transparent 30%),
+    radial-gradient(ellipse at 50% 96%,rgba(53,200,180,.20),transparent 44%) !important;filter:blur(18px)!important;}
+  .page,.app-page{background:
+    radial-gradient(circle at 8% 5%,rgba(255,255,255,.42),transparent 24%),
+    radial-gradient(circle at 94% 14%,rgba(164,207,74,.17),transparent 28%),
+    radial-gradient(circle at 54% 96%,rgba(37,197,233,.14),transparent 35%) !important;}
+  .glass,.hero-shell,.auth-card,.content-card,.form-card,.role-card,.feature-card,.stat-card,.item,.profile-chip,.back-btn,.icon-btn,.bottom-nav,.modal-card,.bottom-sheet,.notif-panel,.table-like,.map-card{
+    background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(194,242,228,.50) 56%,rgba(237,247,190,.28)) !important;
+    border-color:rgba(255,255,255,.82) !important;
+    box-shadow:0 24px 72px rgba(2,18,37,.13), inset 0 1px 0 rgba(255,255,255,.55) !important;
+  }
+  .content-card:nth-child(even),.form-card,.notif-panel,.bottom-sheet{
+    background:linear-gradient(135deg,rgba(255,255,255,.86),rgba(232,250,244,.58),rgba(232,246,255,.32)) !important;
+  }
+  .field input,.field select,.field textarea,.searchbar,.tab,.legend-item,.notif-item,.empty{
+    background:rgba(255,255,255,.72) !important;
+    border-color:rgba(2,18,37,.10) !important;
+  }
+  .hero-shell{background:
+    radial-gradient(circle at 76% 18%,rgba(237,247,190,.36),transparent 31%),
+    radial-gradient(circle at 9% 86%,rgba(37,197,233,.22),transparent 32%),
+    linear-gradient(135deg,rgba(255,255,255,.78),rgba(194,242,228,.48),rgba(237,247,190,.30)) !important;}
+  .hero-art{background:linear-gradient(140deg,rgba(255,255,255,.42),rgba(37,197,233,.20),rgba(164,207,74,.22)) !important;min-height:520px;}
+  .mobility-art{filter:saturate(.92) brightness(1.03);opacity:.96;}
+  .hero-actions{display:none !important;}
+  .hero-info-card{display:none !important;}
+  .feature-row{margin-top:28px;}
+  .feature-card{background:linear-gradient(135deg,rgba(255,255,255,.78),color-mix(in srgb,var(--accent) 38%,#ffffff),rgba(194,242,228,.32)) !important;}
+  .feature-ico,.stat-icon{box-shadow:0 16px 38px rgba(2,18,37,.12) !important;}
+  .top-actions .pill{background:rgba(255,255,255,.74) !important;color:#06142a !important;border-color:rgba(2,18,37,.08)!important;}
+  .top-actions .pill.dark{background:linear-gradient(135deg,#06142a,#0b6b91) !important;color:#fff !important;border-color:transparent !important;}
+  .btn.dark{background:linear-gradient(135deg,#06142a,#0b6b91)!important;color:#fff!important;}
+  .btn.light{background:rgba(255,255,255,.72)!important;color:#06142a!important;border-color:rgba(2,18,37,.08)!important;}
+  .bottom-nav{background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(194,242,228,.55),rgba(237,247,190,.34)) !important;}
+  .permission-hero{background:linear-gradient(135deg,#25c5e9,#35c8b4,#a4cf4a)!important;}
+  .camera-placeholder{background:radial-gradient(circle at 50% 44%,rgba(37,197,233,.28),transparent 24%),linear-gradient(135deg,#06142a,#0b6b91 50%,#35c8b4)!important;}
+  @media(max-width:640px){.hero-art{min-height:390px}.hero-actions{display:none!important}}
+  `;
+  const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+})();
+
+/* v5: QR permission is an in-app popup again, then browser permission opens after user taps Izinkan */
+function renderScanQR(){
+  const role=state.current?.role||'user';
+  const html=`<section class="qr-stage"><div class="camera-card"><video id="qrVideo" playsinline muted></video><canvas id="qrCanvas" style="display:none"></canvas><div class="camera-placeholder" id="cameraPlaceholder"><div style="text-align:center;max-width:340px"><div class="permission-hero">${icon('scan','big')}</div><h2 style="font-size:34px;margin:0 0 8px;letter-spacing:-.06em">Siap memindai QR</h2><p style="color:rgba(255,255,255,.78)">Ketuk Izinkan pada pop-up, lalu arahkan kamera ke QR Code fasilitas.</p></div></div><div class="scan-frame"></div><div class="scan-caption"><b>Arahkan kamera ke QR Code fasilitas</b><p style="margin:5px 0 0;color:rgba(255,255,255,.74)">Setelah QR terbaca, halaman langsung berpindah ke laporan hasil scan.</p></div></div><aside class="content-card"><div class="section-title"><div><h3>Scan QR Code</h3><p>Kamera dibuka lewat pop-up izin. Opsi lain tetap tersedia untuk uji coba.</p></div></div><div class="scan-actions"><button class="btn ${role==='officer'?'blue':'green'} block" onclick="permissionModal()">${icon('camera')} Buka kamera</button><button class="btn light block" onclick="chooseQRImage()">${icon('upload')} Scan dari gambar</button><button class="btn light block" onclick="manualScanSheet()">${icon('qr')} Uji kode QR</button><button class="btn ghost block" onclick="stopCamera();go('${role==='officer'?'homeOfficer':'homeUser'}')">Batal</button></div><div id="scanHint" style="margin-top:16px;color:#334155;line-height:1.5;font-size:14px">QR idealnya berisi kode fasilitas seperti <b>GB-001</b>, <b>GB-002</b>, <b>GB-003</b>, <b>GB-004</b>, atau <b>RP-001</b>. Untuk kamera di HP/iPhone, buka lewat HTTPS/Netlify atau localhost.</div></aside></section>`;
+  $('app').innerHTML=shell('scanQR','Scan QR','Pindai QR fasilitas dan buat laporan otomatis.',html);
+  setTimeout(permissionModal,260);
+}
+function permissionModal(){
+  modal(`<div style="text-align:center"><div class="permission-hero">${icon('camera','big')}</div><h3 style="font-size:28px;letter-spacing:-.05em;margin:0 0 8px">Izinkan akses kamera?</h3><p style="color:#415269;line-height:1.58">SiMakses perlu membuka kamera untuk memindai QR Code fasilitas. Setelah kamu menekan tombol Izinkan di sini, browser juga akan menampilkan izin kamera.</p><div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn light block" onclick="closeModal()">Nanti</button><button class="btn ${state.current?.role==='officer'?'blue':'green'} block" onclick="closeModal();requestCameraPermission()">Izinkan Kamera</button></div></div>`);
+}
+async function requestCameraPermission(){
+  try{
+    const video=$('qrVideo');
+    if(!video){toast('Halaman kamera belum siap.');return;}
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){toast('Browser belum mendukung akses kamera. Coba upload ke Netlify/localhost atau gunakan scan dari gambar.');return;}
+    stopCamera();
+    videoStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    video.srcObject=videoStream;
+    video.setAttribute('playsinline','true');
+    video.muted=true;
+    await video.play();
+    const ph=$('cameraPlaceholder'); if(ph)ph.style.display='none';
+    toast('Kamera aktif. Arahkan ke QR Code.');
+    scanLoop();
+  }catch(e){
+    console.warn(e);
+    toast('Kamera belum dapat diakses. Pastikan halaman dibuka lewat HTTPS/Netlify atau localhost.');
+  }
+}
+
+
+
+/* ==== v7 report screen polish: remove duplicate small tabs, use large status cards as filters, stronger success page ==== */
+(function applyV7ReportPolish(){
+  const css = `
+  .status-filter-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+  .status-filter-card{border:0;border-radius:24px;min-height:96px;padding:14px 12px;background:linear-gradient(135deg,var(--statusSoft),rgba(255,255,255,.72));border:1px solid color-mix(in srgb,var(--statusColor) 24%,rgba(255,255,255,.85));box-shadow:0 16px 42px rgba(2,18,37,.09), inset 0 1px 0 rgba(255,255,255,.6);display:grid;place-items:center;text-align:center;color:#06142a;transition:.2s ease;position:relative;overflow:hidden}
+  .status-filter-card::after{content:"";position:absolute;right:-38px;bottom:-48px;width:112px;height:112px;border-radius:50%;background:var(--statusColor);opacity:.12;filter:blur(4px)}
+  .status-filter-card:hover{transform:translateY(-4px) scale(1.015);box-shadow:0 22px 58px rgba(2,18,37,.14)}
+  .status-filter-card.active{outline:3px solid color-mix(in srgb,var(--statusColor) 45%,transparent);transform:translateY(-3px);box-shadow:0 22px 64px color-mix(in srgb,var(--statusColor) 18%,rgba(2,18,37,.08))}
+  .status-filter-card strong{font-size:34px;line-height:.9;letter-spacing:-.08em;position:relative;z-index:1}
+  .status-filter-card span{font-size:13px;font-weight:1000;position:relative;z-index:1;margin-top:6px}
+  .status-filter-card small{font-size:11px;color:#475569;font-weight:850;position:relative;z-index:1;margin-top:3px}
+  .report-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+  .success-wrap{position:relative;overflow:hidden;border-radius:38px;padding:28px;background:linear-gradient(135deg,rgba(255,255,255,.86),rgba(194,242,228,.62),rgba(237,247,190,.38))!important;border:1px solid rgba(255,255,255,.82);box-shadow:0 28px 88px rgba(2,18,37,.14), inset 0 1px 0 rgba(255,255,255,.68)}
+  .success-wrap::before{content:"";position:absolute;right:-80px;top:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(164,207,74,.55),transparent 68%);filter:blur(5px)}
+  .success-wrap::after{content:"";position:absolute;left:-90px;bottom:-100px;width:270px;height:270px;border-radius:50%;background:radial-gradient(circle,rgba(37,197,233,.38),transparent 66%);filter:blur(7px)}
+  .success-head{position:relative;z-index:1;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-bottom:18px}
+  .success-badge{width:104px;height:104px;border-radius:36px;background:linear-gradient(135deg,#20b866,#a4cf4a);display:grid;place-items:center;color:white;box-shadow:0 24px 64px rgba(32,184,102,.28)}
+  .success-badge svg{width:58px;height:58px;stroke-width:2.5}
+  .success-head h2{font-size:clamp(32px,5vw,56px);line-height:.9;letter-spacing:-.08em;margin:0}
+  .success-head p{margin:8px 0 0;color:#334155;font-weight:750;line-height:1.55}
+  .success-steps{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+  .success-step{border-radius:24px;padding:14px;background:linear-gradient(135deg,rgba(255,255,255,.68),rgba(194,242,228,.42));border:1px solid rgba(255,255,255,.75)}
+  .success-step b{display:block;font-size:14px;margin-bottom:4px}.success-step span{font-size:12px;color:#526173;font-weight:800;line-height:1.4}
+  .success-actions{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .tabs.report-duplicate-tabs{display:none!important}
+  @media(max-width:900px){.status-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.success-head{grid-template-columns:1fr;text-align:center}.success-badge{margin:auto}.success-steps{grid-template-columns:1fr}}
+  `;
+  const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+})();
+function statusMetaV7(status){
+  const map={
+    'Semua':['#35c8b4','rgba(194,242,228,.82)','Total laporan'],
+    'Masuk':['#f6c343','rgba(255,240,210,.82)','Menunggu verifikasi'],
+    'Ditinjau':['#2178ff','rgba(234,243,255,.84)','Sedang ditinjau'],
+    'Dalam Perbaikan':['#f97316','rgba(255,241,232,.84)','Dalam tindak lanjut'],
+    'Selesai':['#20b866','rgba(233,251,232,.84)','Sudah selesai']
+  };
+  return map[status]||map.Semua;
+}
+function reportFilterCards(list, renderFnName){
+  const tabs=['Semua','Masuk','Ditinjau','Dalam Perbaikan','Selesai'];
+  return `<div class="status-filter-grid">${tabs.map(t=>{
+    const [color,soft,sub]=statusMetaV7(t);
+    const count=t==='Semua'?list.length:list.filter(r=>r.status===t).length;
+    return `<button class="status-filter-card ${state.reportTab===t?'active':''}" style="--statusColor:${color};--statusSoft:${soft}" onclick="state.reportTab='${t}';save();${renderFnName}()"><strong>${count}</strong><span>${t}</span><small>${sub}</small></button>`;
+  }).join('')}</div>`;
+}
+function renderUserReports(){
+  const mine=myReports();
+  const list=mine.filter(r=>state.reportTab==='Semua'||r.status===state.reportTab);
+  $('app').innerHTML=shell('userReports','Laporan Saya',`Hanya menampilkan laporan milik ${currentUser().name}.`,
+  `<div class="content-card"><div class="report-toolbar"><div><h3 style="margin:0;font-size:26px;letter-spacing:-.055em">Ruang Laporan Saya</h3><p style="margin:5px 0 0;color:#526173">Pilih kartu status di bawah untuk memfilter laporan. Tombol kecil status sudah dihapus supaya tidak double.</p></div><button class="btn green" onclick="startManualReport(null,false)">${icon('report')} Buat Laporan</button></div>${reportFilterCards(mine,'renderUserReports')}<div class="list">${list.length?list.slice().reverse().map(userReportCard).join(''):'<div class="empty">Tidak ada laporan milik akun ini pada status tersebut.</div>'}</div>${mine.length?`<button class="btn ghost block" style="margin-top:14px" onclick="confirmClearMyReports()">${icon('trash')} Hapus Semua Laporan Saya</button>`:''}</div>`);
+}
+function renderOfficerReports(){
+  const list=state.reports.filter(r=>state.reportTab==='Semua'||r.status===state.reportTab);
+  $('app').innerHTML=shell('reportsOfficer','Daftar Laporan','Kelola status laporan, bukti tindak lanjut, dan hapus data uji bila perlu.',
+  `<div class="content-card"><div class="report-toolbar"><div><h3 style="margin:0;font-size:26px;letter-spacing:-.055em">Semua Laporan Masuk</h3><p style="margin:5px 0 0;color:#526173">Petugas dapat melihat seluruh laporan dari semua pengguna. Pilih kartu status untuk berpindah filter.</p></div><button class="btn blue" onclick="syncPendingSpreadsheet()">Kirim Ulang Spreadsheet</button></div>${reportFilterCards(state.reports,'renderOfficerReports')}<div class="list">${list.length?list.slice().reverse().map(officerReportCard).join(''):'<div class="empty">Tidak ada laporan pada status ini.</div>'}</div></div>`);
+}
+function renderReportSuccess(){
+  const r=state.reports.find(x=>x.id===state.detailReportId)||state.reports.at(-1);
+  const isOfficer=currentUser().role==='officer';
+  const f=facility(r.facilityCode);
+  const targetPage=isOfficer?'reportsOfficer':'userReports';
+  const homePage=isOfficer?'homeOfficer':'homeUser';
+  const body=`<div class="success-wrap"><div class="success-head"><div class="success-badge">${icon('check')}</div><div><h2>Laporan berhasil terkirim</h2><p>Nomor laporan <b>${r.id}</b> sudah tersimpan di web. Data juga dikirim ke spreadsheet melalui Apps Script secara background.</p></div></div><div class="success-steps"><div class="success-step"><b>1. Laporan masuk</b><span>Status awal laporan adalah <b>Masuk</b> dan bisa dipantau dari halaman laporan.</span></div><div class="success-step"><b>2. Petugas memproses</b><span>Petugas dapat mengubah status menjadi Ditinjau, Dalam Perbaikan, atau Selesai.</span></div><div class="success-step"><b>3. Spreadsheet tersinkron</b><span>Pengiriman berjalan di background. Jika belum muncul, gunakan Kirim Ulang Spreadsheet di halaman petugas.</span></div></div><div class="table-like" style="position:relative;z-index:1;margin-top:18px"><div class="row"><span>Fasilitas</span><span>${r.facilityCode} — ${f.name}</span></div><div class="row"><span>Masalah</span><span>${r.problem}</span></div><div class="row"><span>Status</span><span><span class="chip Masuk">${r.status}</span></span></div><div class="row"><span>Sumber</span><span>${r.source}</span></div><div class="row"><span>Pelapor</span><span>${r.reporterName}</span></div></div>${r.photo?`<div style="position:relative;z-index:1"><h4>Foto dokumentasi</h4><img src="${r.photo}" class="photo-preview"></div>`:''}<div class="success-actions"><button class="btn light" onclick="go('${homePage}')">Beranda</button><button class="btn ${isOfficer?'blue':'green'}" onclick="go('${targetPage}')">Lihat Laporan</button><button class="btn ghost" onclick="state.detailReportId='${r.id}';save();go('reportDetail')">Buka Detail</button></div></div>`;
+  $('app').innerHTML=shell(targetPage,'Laporan Terkirim','Laporan sudah masuk ke sistem dan siap dipantau.',body);
+}
+
+render();
+</script>
+</body>
+</html>
